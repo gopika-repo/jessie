@@ -1,0 +1,55 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.12.8, pytest-9.0.2, pluggy-1.6.0 -- C:\Users\Gomathi\AppData\Local\Programs\Python\Python312\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\Gomathi\nova-ai-assistant\backend
+configfile: pytest.ini
+plugins: anyio-3.7.1, asyncio-1.3.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 44 items
+
+backend\tests\test_voice_pipeline.py::TestWakeWordDetector::test_init_stores_config PASSED [  2%]
+backend\tests\test_voice_pipeline.py::TestWakeWordDetector::test_not_initialized_by_default PASSED [  4%]
+backend\tests\test_voice_pipeline.py::TestWakeWordDetector::test_start_calls_initialize_if_needed PASSED [  6%]
+backend\tests\test_voice_pipeline.py::TestWakeWordDetector::test_stop_sets_event PASSED [  9%]
+backend\tests\test_voice_pipeline.py::TestWakeWordDetector::test_pause_sets_stop_event PASSED [ 11%]
+backend\tests\test_voice_pipeline.py::TestWakeWordDetector::test_cleanup_releases_resources PASSED [ 13%]
+backend\tests\test_voice_pipeline.py::TestAudioRecorder::test_init_defaults PASSED [ 15%]
+backend\tests\test_voice_pipeline.py::TestAudioRecorder::test_init_custom PASSED [ 18%]
+backend\tests\test_voice_pipeline.py::TestAudioRecorder::test_frame_size_calculation PASSED [ 20%]
+backend\tests\test_voice_pipeline.py::TestAudioRecorder::test_max_frames_calculation PASSED [ 22%]
+backend\tests\test_voice_pipeline.py::TestAudioRecorder::test_is_recording_default_false PASSED [ 25%]
+backend\tests\test_voice_pipeline.py::TestAudioRecorder::test_stop_sets_event PASSED [ 27%]
+backend\tests\test_voice_pipeline.py::TestAudioRecorder::test_frames_to_wav_produces_valid_wav PASSED [ 29%]
+backend\tests\test_voice_pipeline.py::TestAudioRecorder::test_get_raw_pcm PASSED [ 31%]
+backend\tests\test_voice_pipeline.py::TestTranscriber::test_init_defaults PASSED [ 34%]
+backend\tests\test_voice_pipeline.py::TestTranscriber::test_not_loaded_by_default PASSED [ 36%]
+backend\tests\test_voice_pipeline.py::TestTranscriber::test_transcribe_bytes_empty_input PASSED [ 38%]
+backend\tests\test_voice_pipeline.py::TestTranscriber::test_transcribe_bytes_none_input PASSED [ 40%]
+backend\tests\test_voice_pipeline.py::TestTranscriber::test_resolve_device_auto_cpu PASSED [ 43%]
+backend\tests\test_voice_pipeline.py::TestTranscriber::test_resolve_device_explicit PASSED [ 45%]
+backend\tests\test_voice_pipeline.py::TestTranscriber::test_transcribe_file_calls_load PASSED [ 47%]
+backend\tests\test_voice_pipeline.py::TestTTSEngine::test_init_defaults PASSED [ 50%]
+backend\tests\test_voice_pipeline.py::TestTTSEngine::test_init_custom PASSED [ 52%]
+backend\tests\test_voice_pipeline.py::TestTTSEngine::test_is_speaking_default_false PASSED [ 54%]
+backend\tests\test_voice_pipeline.py::TestTTSEngine::test_synthesize_empty_text PASSED [ 56%]
+backend\tests\test_voice_pipeline.py::TestTTSEngine::test_synthesize_whitespace_only PASSED [ 59%]
+backend\tests\test_voice_pipeline.py::TestTTSEngine::test_synthesize_calls_piper PASSED [ 61%]
+backend\tests\test_voice_pipeline.py::TestTTSEngine::test_synthesize_handles_piper_failure PASSED [ 63%]
+backend\tests\test_voice_pipeline.py::TestTTSEngine::test_cancel_clears_state PASSED [ 65%]
+backend\tests\test_voice_pipeline.py::TestTTSEngine::test_stop_sets_event PASSED [ 68%]
+backend\tests\test_voice_pipeline.py::TestVoicePipeline::test_init_defaults PASSED [ 70%]
+backend\tests\test_voice_pipeline.py::TestVoicePipeline::test_init_with_callbacks PASSED [ 72%]
+backend\tests\test_voice_pipeline.py::TestVoicePipeline::test_emit_calls_callback PASSED [ 75%]
+backend\tests\test_voice_pipeline.py::TestVoicePipeline::test_emit_handles_callback_error PASSED [ 77%]
+backend\tests\test_voice_pipeline.py::TestVoicePipeline::test_emit_noop_without_callback PASSED [ 79%]
+backend\tests\test_voice_pipeline.py::TestVoicePipeline::test_process_text_returns_echo PASSED [ 81%]
+backend\tests\test_voice_pipeline.py::TestVoicePipeline::test_process_text_with_custom_command PASSED [ 84%]
+backend\tests\test_voice_pipeline.py::TestVoicePipeline::test_process_text_handles_command_error PASSED [ 86%]
+backend\tests\test_voice_pipeline.py::TestVoicePipeline::test_cfg_helper_returns_default PASSED [ 88%]
+backend\tests\test_voice_pipeline.py::TestVoicePipeline::test_cfg_helper_reads_config PASSED [ 90%]
+backend\tests\test_voice_pipeline.py::TestVoiceWebSocket::test_broadcast_no_connections SKIPPED [ 93%]
+backend\tests\test_voice_pipeline.py::TestVoiceWebSocket::test_broadcast_sends_to_connections SKIPPED [ 95%]
+backend\tests\test_voice_pipeline.py::TestVoiceWebSocket::test_broadcast_removes_dead_connections SKIPPED [ 97%]
+backend\tests\test_voice_pipeline.py::TestVoiceWebSocket::test_broadcast_json_format SKIPPED [100%]
+
+======================== 40 passed, 4 skipped in 1.00s ========================

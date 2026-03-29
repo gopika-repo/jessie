@@ -1,0 +1,45 @@
+# ============================================================
+# NOVA — Voice Pipeline Configuration
+# All tunable parameters for the voice system.
+# ============================================================
+
+wake_word:
+  access_key: ""                          # Picovoice access key (required)
+  keyword_path: "./models/porcupine/hey-nova.ppn"
+  sensitivity: 0.5                        # 0.0–1.0, higher = more sensitive
+  audio_device_index: -1                  # -1 = default microphone
+
+recorder:
+  sample_rate: 16000                      # Hz, standard for speech
+  channels: 1                             # mono
+  dtype: "int16"
+  frame_duration_ms: 30                   # VAD frame size: 10, 20, or 30 ms
+  silence_threshold_sec: 1.5             # seconds of silence to stop recording
+  max_recording_sec: 30                   # max recording length
+  vad_aggressiveness: 2                   # 0–3, higher = more aggressive filtering
+  audio_device_index: null                # null = default microphone
+
+transcriber:
+  model_size: "base.en"                   # tiny.en, base.en, small.en, medium.en, large-v3
+  device: "auto"                          # auto, cpu, cuda
+  compute_type: "int8"                    # int8, float16, float32
+  language: "en"
+  beam_size: 5
+  vad_filter: true                        # use Silero VAD inside whisper
+  word_timestamps: true
+
+tts:
+  binary_path: "./models/piper/piper/piper.exe"
+  model_path: "./models/piper/en_US-lessac-medium.onnx"
+  config_path: "./models/piper/en_US-lessac-medium.onnx.json"
+  speaker_id: 0
+  length_scale: 1.0                       # speed: < 1.0 = faster, > 1.0 = slower
+  sentence_silence: 0.3                   # pause between sentences (seconds)
+  output_sample_rate: 22050               # Piper default output rate
+  audio_device_index: null                # null = default speaker
+
+pipeline:
+  auto_start_wake_word: true              # start wake word on pipeline boot
+  play_wake_sound: true                   # beep on wake word detection
+  emit_partial_transcripts: true          # stream partial transcription results
+  response_timeout_sec: 30               # max time to wait for LLM response

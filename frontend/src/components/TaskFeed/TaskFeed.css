@@ -1,0 +1,59 @@
+.task-feed {
+    flex: 1;
+    overflow-y: auto;
+}
+
+.task-feed__title {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--nova-text-secondary);
+    margin-bottom: var(--nova-space-md);
+}
+
+.task-feed__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nova-space-sm);
+}
+
+.task-feed__item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--nova-space-sm);
+    padding: var(--nova-space-sm) var(--nova-space-md);
+    border-radius: var(--nova-radius-sm);
+    background: rgba(255, 255, 255, 0.03);
+    animation: nova-slide-up 0.3s ease;
+}
+
+.task-feed__indicator {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-top: 6px;
+    flex-shrink: 0;
+}
+
+.task-feed__item--done .task-feed__indicator {
+    background: var(--nova-accent-green);
+    box-shadow: 0 0 6px rgba(0, 230, 118, 0.5);
+}
+
+.task-feed__item--active .task-feed__indicator {
+    background: var(--nova-accent-cyan);
+    box-shadow: 0 0 6px rgba(0, 229, 255, 0.5);
+    animation: nova-pulse 1.5s infinite;
+}
+
+.task-feed__text {
+    font-size: 13px;
+    color: var(--nova-text-primary);
+}
+
+.task-feed__time {
+    font-size: 11px;
+    color: var(--nova-text-muted);
+    font-family: var(--nova-font-mono);
+}

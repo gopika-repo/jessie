@@ -1,0 +1,231 @@
+﻿
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90mC:/Users/Gomathi/nova-ai-assistant/frontend[39m
+
+ [32mΓ£ô[39m src/__tests__/novaStore.test.js[2m > [22mnovaStore[2m > [22mnovaState[2m > [22mdefaults to idle[32m 4[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/novaStore.test.js[2m > [22mnovaStore[2m > [22mnovaState[2m > [22msetNovaState changes state[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/novaStore.test.js[2m > [22mnovaStore[2m > [22mnovaState[2m > [22mcycles through all valid states[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/novaStore.test.js[2m > [22mnovaStore[2m > [22maudioLevel[2m > [22mdefaults to 0[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/novaStore.test.js[2m > [22mnovaStore[2m > [22maudioLevel[2m > [22msetAudioLevel updates level[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/novaStore.test.js[2m > [22mnovaStore[2m > [22mlistening[2m > [22mdefaults to not listening[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/novaStore.test.js[2m > [22mnovaStore[2m > [22mlistening[2m > [22msetListening(true) sets isListening and novaState to listening[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/novaStore.test.js[2m > [22mnovaStore[2m > [22mlistening[2m > [22msetListening(false) sets novaState back to idle[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/novaStore.test.js[2m > [22mnovaStore[2m > [22mlistening[2m > [22msetTranscript updates transcript[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/novaStore.test.js[2m > [22mnovaStore[2m > [22mtasks[2m > [22mstarts empty after reset[32m 3[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/novaStore.test.js[2m > [22mnovaStore[2m > [22mtasks[2m > [22maddTask prepends a task with generated id[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/novaStore.test.js[2m > [22mnovaStore[2m > [22mtasks[2m > [22maddTask prepends (newest first)[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/novaStore.test.js[2m > [22mnovaStore[2m > [22mtasks[2m > [22maddTask caps at 100 tasks[32m 5[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/novaStore.test.js[2m > [22mnovaStore[2m > [22mtasks[2m > [22mclearTasks empties the list[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/novaStore.test.js[2m > [22mnovaStore[2m > [22mmemories[2m > [22mstarts empty after reset[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/novaStore.test.js[2m > [22mnovaStore[2m > [22mmemories[2m > [22msetMemories replaces entire memories array[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/novaStore.test.js[2m > [22mnovaStore[2m > [22msuggestions[2m > [22mdefaults to empty array[32m 2[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/novaStore.test.js[2m > [22mnovaStore[2m > [22msuggestions[2m > [22msetSuggestions replaces array[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/novaStore.test.js[2m > [22mnovaStore[2m > [22msystemStats[2m > [22mhas default values[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/novaStore.test.js[2m > [22mnovaStore[2m > [22msystemStats[2m > [22msetSystemStats updates stats[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/novaStore.test.js[2m > [22mnovaStore[2m > [22mservices[2m > [22mall default to online[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/novaStore.test.js[2m > [22mnovaStore[2m > [22mservices[2m > [22msetServiceStatus updates a single service[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/novaStore.test.js[2m > [22mnovaStore[2m > [22mconnection[2m > [22mdefaults to disconnected[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/novaStore.test.js[2m > [22mnovaStore[2m > [22mconnection[2m > [22msetConnected updates connection state[32m 0[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/novaStore.test.js[2m > [22mnovaStore[2m > [22msendCommand[2m > [22msets novaState to thinking[32m 6[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/novaStore.test.js[2m > [22mnovaStore[2m > [22msendCommand[2m > [22madds an active task for the command[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/novaStore.test.js[2m > [22mnovaStore[2m > [22msendCommand[2m > [22mtransitions to speaking after processing delay[32m 2[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/novaStore.test.js[2m > [22mnovaStore[2m > [22msendCommand[2m > [22mreturns to idle after speaking delay[32m 1[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/ParticleBackground.test.jsx[2m > [22mParticleBackground[2m > [22mrenders a canvas element[32m 78[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/ParticleBackground.test.jsx[2m > [22mParticleBackground[2m > [22mapplies the particle-canvas CSS class[32m 17[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/ParticleBackground.test.jsx[2m > [22mParticleBackground[2m > [22mcanvas dimensions match window size[32m 15[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/ParticleBackground.test.jsx[2m > [22mParticleBackground[2m > [22mcalls requestAnimationFrame on mount[32m 9[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/ParticleBackground.test.jsx[2m > [22mParticleBackground[2m > [22mcalls cancelAnimationFrame on unmount[32m 9[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/ParticleBackground.test.jsx[2m > [22mParticleBackground[2m > [22mdoes not crash with various novaState values[32m 28[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/ParticleBackground.test.jsx[2m > [22mParticleBackground[2m > [22mdoes not crash with various audioLevel values[32m 32[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/WaveformRing.test.jsx[2m > [22mWaveformRing[2m > [22mrenders a canvas element[32m 100[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/WaveformRing.test.jsx[2m > [22mWaveformRing[2m > [22mapplies the waveform-ring-canvas CSS class[32m 10[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/WaveformRing.test.jsx[2m > [22mWaveformRing[2m > [22msets canvas size to 320px display size[32m 10[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/WaveformRing.test.jsx[2m > [22mWaveformRing[2m > [22mstarts animation on mount[32m 9[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/WaveformRing.test.jsx[2m > [22mWaveformRing[2m > [22mstops animation on unmount[32m 13[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/WaveformRing.test.jsx[2m > [22mWaveformRing[2m > [22mdoes not crash across all four states[32m 25[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/NovaOrb.test.jsx[2m > [22mNovaOrb[2m > [22mrenders the orb container[32m 294[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/NovaOrb.test.jsx[2m > [22mNovaOrb[2m > [22mrenders the core orb element[32m 20[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/NovaOrb.test.jsx[2m > [22mNovaOrb[2m > [22mrenders all three ring layers[32m 18[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/NovaOrb.test.jsx[2m > [22mNovaOrb[2m > [22mdisplays "Ready" status label in idle state[32m 33[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/NovaOrb.test.jsx[2m > [22mNovaOrb[2m > [22mdisplays "Listening" status label in listening state[32m 85[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/NovaOrb.test.jsx[2m > [22mNovaOrb[2m > [22mdisplays "Processing" status label in thinking state[32m 19[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/NovaOrb.test.jsx[2m > [22mNovaOrb[2m > [22mdisplays "Speaking" status label in speaking state[32m 18[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/NovaOrb.test.jsx[2m > [22mNovaOrb[2m > [22mapplies idle CSS class to status element[32m 11[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/NovaOrb.test.jsx[2m > [22mNovaOrb[2m > [22mapplies listening CSS class when state changes[32m 12[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/NovaOrb.test.jsx[2m > [22mNovaOrb[2m > [22mapplies thinking CSS class when state changes[32m 11[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/NovaOrb.test.jsx[2m > [22mNovaOrb[2m > [22mapplies speaking CSS class when state changes[32m 10[2mms[22m[39m
+node.exe : [90mstderr[2m | 
+src/__tests__/TopBar.test.jsx
+[2m > [22m[2mTopBar[2m > 
+[22m[2mupdates when 
+systemStats change
+At line:1 char:1
++ & "C:\Program 
+Files\nodejs/node.exe" 
+"C:\Program 
+Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~
+    + CategoryInfo           
+   : NotSpecified: ([90mst  
+  derr[2m...temStats chan   
+ ge:String) [], RemoteExc    
+eption
+    + FullyQualifiedErrorId  
+   : NativeCommandError
+ 
+[22m[39mAn update to 
+TopBar inside a test was not 
+wrapped in act(...).
+
+When testing, code that 
+causes React state updates 
+should be wrapped into 
+act(...):
+
+act(() => {
+  /* fire events that update 
+state */
+});
+/* assert on the output */
+
+This ensures that you're 
+testing the behavior the 
+user would see in the 
+browser. Learn more at https:
+//react.dev/link/wrap-tests-w
+ith-act
+
+ [32mΓ£ô[39m src/__tests__/TopBar.test.jsx[2m > [22mTopBar[2m > [22mrenders the NOVA logo[32m 127[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/TopBar.test.jsx[2m > [22mTopBar[2m > [22mdisplays CPU stat from store[32m 20[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/TopBar.test.jsx[2m > [22mTopBar[2m > [22mdisplays RAM stat from store[32m 35[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/TopBar.test.jsx[2m > [22mTopBar[2m > [22mupdates when systemStats change[32m 39[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/TopBar.test.jsx[2m > [22mTopBar[2m > [22mrenders settings button[32m 34[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/TopBar.test.jsx[2m > [22mTopBar[2m > [22mrenders minimize button[32m 23[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/TopBar.test.jsx[2m > [22mTopBar[2m > [22mrenders maximize button[32m 20[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/TopBar.test.jsx[2m > [22mTopBar[2m > [22mrenders close button[32m 12[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/TopBar.test.jsx[2m > [22mTopBar[2m > [22mcalls minimizeWindow on minimize click[32m 21[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/TopBar.test.jsx[2m > [22mTopBar[2m > [22mcalls maximizeWindow on maximize click[32m 17[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/TopBar.test.jsx[2m > [22mTopBar[2m > [22mcalls closeWindow on close click[32m 25[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/TopBar.test.jsx[2m > [22mTopBar[2m > [22mhas the correct topbar id[32m 19[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/ChatBar.test.jsx[2m > [22mChatBar[2m > [22mrenders the chat bar form[32m 99[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/TaskFeedPanel.test.jsx[2m > [22mTaskFeedPanel[2m > [22mrenders the panel with Activity title[32m 178[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/TaskFeedPanel.test.jsx[2m > [22mTaskFeedPanel[2m > [22mrenders the Live badge[32m 24[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/TaskFeedPanel.test.jsx[2m > [22mTaskFeedPanel[2m > [22mrenders all task texts[32m 38[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/TaskFeedPanel.test.jsx[2m > [22mTaskFeedPanel[2m > [22mrenders task timestamps[32m 22[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/ChatBar.test.jsx[2m > [22mChatBar[2m > [22mrenders mic button[32m 54[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/ChatBar.test.jsx[2m > [22mChatBar[2m > [22mrenders text input with idle placeholder[32m 19[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/ChatBar.test.jsx[2m > [22mChatBar[2m > [22mrenders send button[32m 18[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/MemoryPanel.test.jsx[2m > [22mMemoryPanel[2m > [22mrenders the panel with Memory title[32m 185[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/MemoryPanel.test.jsx[2m > [22mMemoryPanel[2m > [22mrenders the correct item count badge[32m 28[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/MemoryPanel.test.jsx[2m > [22mMemoryPanel[2m > [22mrenders all memory card labels[32m 50[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/TaskFeedPanel.test.jsx[2m > [22mTaskFeedPanel[2m > [22mrenders task tags[32m 36[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/TaskFeedPanel.test.jsx[2m > [22mTaskFeedPanel[2m > [22mapplies done status CSS class[32m 33[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/TaskFeedPanel.test.jsx[2m > [22mTaskFeedPanel[2m > [22mapplies active status CSS class[32m 28[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/TaskFeedPanel.test.jsx[2m > [22mTaskFeedPanel[2m > [22mapplies pending status CSS class[32m 27[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/MemoryPanel.test.jsx[2m > [22mMemoryPanel[2m > [22mrenders memory card details[32m 35[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/MemoryPanel.test.jsx[2m > [22mMemoryPanel[2m > [22mrenders memory card timestamps[32m 44[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/MemoryPanel.test.jsx[2m > [22mMemoryPanel[2m > [22mapplies category-specific icon class for contact[32m 27[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/ChatBar.test.jsx[2m > [22mChatBar[2m > [22mrenders Ready status indicator in idle state[32m 23[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/ChatBar.test.jsx[2m > [22mChatBar[2m > [22mshows Listening status when novaState is listening[32m 19[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/ChatBar.test.jsx[2m > [22mChatBar[2m > [22mshows Processing status when novaState is thinking[32m 10[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/ChatBar.test.jsx[2m > [22mChatBar[2m > [22mshows Speaking status when novaState is speaking[32m 14[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/ChatBar.test.jsx[2m > [22mChatBar[2m > [22mupdates placeholder when listening[32m 12[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/ChatBar.test.jsx[2m > [22mChatBar[2m > [22mdisables input when thinking[32m 13[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/ChatBar.test.jsx[2m > [22mChatBar[2m > [22mdisables input when speaking[32m 12[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/ChatBar.test.jsx[2m > [22mChatBar[2m > [22menables input in idle state[32m 12[2mms[22m[39m
+[90mstderr[2m | src/__tests
+__/TaskFeedPanel.test.jsx[2m
+ > 
+[22m[2mTaskFeedPanel[2m > 
+[22m[2mupdates when tasks 
+change in store
+[22m[39mAn update to 
+TaskFeedPanel inside a test 
+was not wrapped in act(...).
+
+When testing, code that 
+causes React state updates 
+should be wrapped into 
+act(...):
+
+act(() => {
+  /* fire events that update 
+state */
+});
+/* assert on the output */
+
+This ensures that you're 
+testing the behavior the 
+user would see in the 
+browser. Learn more at https:
+//react.dev/link/wrap-tests-w
+ith-act
+
+ [32mΓ£ô[39m src/__tests__/TaskFeedPanel.test.jsx[2m > [22mTaskFeedPanel[2m > [22mapplies active text highlight class[32m 26[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/TaskFeedPanel.test.jsx[2m > [22mTaskFeedPanel[2m > [22mrenders correct number of task steps[32m 26[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/TaskFeedPanel.test.jsx[2m > [22mTaskFeedPanel[2m > [22mhas the correct panel id[32m 19[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/TaskFeedPanel.test.jsx[2m > [22mTaskFeedPanel[2m > [22mrenders empty state when no tasks[32m 7[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/TaskFeedPanel.test.jsx[2m > [22mTaskFeedPanel[2m > [22mupdates when tasks change in store[32m 43[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/MemoryPanel.test.jsx[2m > [22mMemoryPanel[2m > [22mapplies category-specific icon class for preference[32m 29[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/MemoryPanel.test.jsx[2m > [22mMemoryPanel[2m > [22mapplies category-specific icon class for habit[32m 29[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/MemoryPanel.test.jsx[2m > [22mMemoryPanel[2m > [22mapplies category-specific icon class for interaction[32m 23[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/MemoryPanel.test.jsx[2m > [22mMemoryPanel[2m > [22mhas the correct panel id[32m 22[2mms[22m[39m
+[90mstderr[2m | src/__tests
+__/MemoryPanel.test.jsx[2m 
+> [22m[2mMemoryPanel[2m > 
+[22m[2mupdates when 
+memories change in store
+[22m[39mAn update to 
+MemoryPanel inside a test 
+was not wrapped in act(...).
+
+When testing, code that 
+causes React state updates 
+should be wrapped into 
+act(...):
+
+act(() => {
+  /* fire events that update 
+state */
+});
+/* assert on the output */
+
+This ensures that you're 
+testing the behavior the 
+user would see in the 
+browser. Learn more at https:
+//react.dev/link/wrap-tests-w
+ith-act
+
+ [32mΓ£ô[39m src/__tests__/MemoryPanel.test.jsx[2m > [22mMemoryPanel[2m > [22mrenders correct number of memory cards[32m 24[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/MemoryPanel.test.jsx[2m > [22mMemoryPanel[2m > [22mrenders empty state when no memories[32m 4[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/MemoryPanel.test.jsx[2m > [22mMemoryPanel[2m > [22mupdates when memories change in store[32m 49[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/App.test.jsx[2m > [22mApp[2m > [22mrenders without crashing[33m 466[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/ChatBar.test.jsx[2m > [22mChatBar[2m > [22msend button is disabled when input is empty[32m 11[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/App.test.jsx[2m > [22mApp[2m > [22mrenders the TopBar with NOVA logo[32m 94[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/App.test.jsx[2m > [22mApp[2m > [22mrenders the MemoryPanel[32m 68[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/App.test.jsx[2m > [22mApp[2m > [22mrenders the TaskFeedPanel[32m 60[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/App.test.jsx[2m > [22mApp[2m > [22mrenders the NovaOrb with Ready status[32m 59[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/App.test.jsx[2m > [22mApp[2m > [22mrenders the ChatBar with input[32m 37[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/ChatBar.test.jsx[2m > [22mChatBar[2m > [22msend button is enabled when input has text[33m 462[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/ChatBar.test.jsx[2m > [22mChatBar[2m > [22mmic button toggles listening state[32m 16[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/ChatBar.test.jsx[2m > [22mChatBar[2m > [22mmic button toggles back to not listening[32m 12[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/ChatBar.test.jsx[2m > [22mChatBar[2m > [22mmic button gets active class when listening[32m 12[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/App.test.jsx[2m > [22mApp[2m > [22mrenders the ParticleBackground canvas[32m 36[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/App.test.jsx[2m > [22mApp[2m > [22mrenders the WaveformRing canvas[32m 30[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/App.test.jsx[2m > [22mApp[2m > [22mrenders the main 3-column layout[32m 29[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/App.test.jsx[2m > [22mApp[2m > [22mrenders the nova-app root[32m 28[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/App.test.jsx[2m > [22mApp[2m > [22mrenders memory cards from store[32m 37[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/App.test.jsx[2m > [22mApp[2m > [22mrenders task items from store[32m 32[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/App.test.jsx[2m > [22mApp[2m > [22mrenders system stats from store[32m 34[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/App.test.jsx[2m > [22mApp[2m > [22mhas all expected IDs for accessibility[32m 28[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/ChatBar.test.jsx[2m > [22mChatBar[2m > [22mclears input after form submission[32m 274[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/ChatBar.test.jsx[2m > [22mChatBar[2m > [22mdoes not submit empty input[32m 11[2mms[22m[39m
+ [32mΓ£ô[39m src/__tests__/ChatBar.test.jsx[2m > [22mChatBar[2m > [22mapplies correct status CSS class per state[32m 9[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m9 passed[39m[22m[90m (9)[39m
+[2m      Tests [22m [1m[32m124 passed[39m[22m[90m (124)[39m
+[2m   Start at [22m 22:32:04
+[2m   Duration [22m 9.52s[2m (transform 877ms, setup 2.86s, collect 19.94s, tests 4.56s, environment 30.49s, prepare 4.03s)[22m
+

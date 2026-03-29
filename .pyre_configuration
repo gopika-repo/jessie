@@ -1,0 +1,18 @@
+{
+  "source_directories": [
+    "backend",
+    "scripts",
+    "mcp-servers",
+    "shared"
+  ],
+  "search_path": [
+    "c:/Users/Gomathi/nova-ai-assistant/.venv/Lib/site-packages",
+    "c:/Users/Gomathi/nova-ai-assistant/backend",
+    "c:/Users/Gomathi/nova-ai-assistant/mcp-servers"
+  ],
+  "exclude": [
+    ".venv",
+    "venv",
+    "node_modules"
+  ]
+}

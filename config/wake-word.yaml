@@ -1,0 +1,13 @@
+# ============================================================
+# NOVA — Wake Word Configuration
+# ============================================================
+
+porcupine:
+  access_key: ""  # Get from https://console.picovoice.ai/
+  keyword_paths:
+    - "./models/porcupine/hey-nova.ppn"
+  sensitivities:
+    - 0.5
+  audio:
+    sample_rate: 16000
+    frame_length: 512

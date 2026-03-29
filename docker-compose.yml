@@ -1,0 +1,89 @@
+# ============================================================
+# NOVA AI Desktop Assistant — Docker Compose
+# ============================================================
+# Services: backend (FastAPI), ollama (LLM), chromadb (vector DB)
+# ============================================================
+
+version: "3.9"
+
+services:
+  # ── FastAPI Backend ──────────────────────────────────────────
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: nova-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app/backend
+      - ./mcp_servers:/app/mcp_servers
+      - ./config:/app/config
+      - ./memory:/app/memory
+      - ./logs:/app/logs
+    environment:
+      - NOVA_ENV=development
+      - OLLAMA_HOST=http://ollama:11434
+      - CHROMA_HOST=chromadb
+      - CHROMA_PORT=8001
+      - LOG_LEVEL=debug
+    env_file:
+      - .env
+    depends_on:
+      ollama:
+        condition: service_started
+      chromadb:
+        condition: service_healthy
+    networks:
+      - nova-network
+    restart: unless-stopped
+
+  # ── Ollama (Local LLM) ─────────────────────────────────────
+  ollama:
+    image: ollama/ollama:latest
+    container_name: nova-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+    environment:
+      - OLLAMA_KEEP_ALIVE=24h
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    networks:
+      - nova-network
+    restart: unless-stopped
+
+  # ── ChromaDB (Vector Memory) ───────────────────────────────
+  chromadb:
+    image: chromadb/chroma:latest
+    container_name: nova-chromadb
+    ports:
+      - "8001:8000"
+    volumes:
+      - ./memory/chroma:/chroma/chroma
+    environment:
+      - IS_PERSISTENT=TRUE
+      - ANONYMIZED_TELEMETRY=FALSE
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/heartbeat"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - nova-network
+    restart: unless-stopped
+
+volumes:
+  ollama-data:
+    driver: local
+
+networks:
+  nova-network:
+    driver: bridge
+    name: nova-network

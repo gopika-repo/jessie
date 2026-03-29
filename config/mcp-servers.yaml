@@ -1,0 +1,40 @@
+# ============================================================
+# NOVA — MCP Server Registry
+# ============================================================
+
+servers:
+  browser:
+    name: "Browser Automation"
+    port: 9001
+    enabled: true
+    module: "mcp_servers.browser.server"
+
+  whatsapp:
+    name: "WhatsApp Web"
+    port: 9002
+    enabled: true
+    module: "mcp_servers.whatsapp.server"
+
+  notes:
+    name: "Notes Manager"
+    port: 9003
+    enabled: true
+    module: "mcp_servers.notes.server"
+
+  files:
+    name: "File System"
+    port: 9004
+    enabled: true
+    module: "mcp_servers.files.server"
+
+  system:
+    name: "OS Automation"
+    port: 9005
+    enabled: true
+    module: "mcp_servers.system.server"
+
+  calendar:
+    name: "Calendar Manager"
+    port: 9006
+    enabled: true
+    module: "mcp_servers.calendar.server"

@@ -1,0 +1,67 @@
+.command-input {
+    display: flex;
+    align-items: center;
+    gap: var(--nova-space-sm);
+    padding: var(--nova-space-sm) var(--nova-space-md);
+}
+
+.command-input__mic {
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 50%;
+    font-size: 18px;
+    background: rgba(255, 255, 255, 0.05);
+    cursor: pointer;
+    transition: all var(--nova-transition-base);
+    flex-shrink: 0;
+}
+
+.command-input__mic:hover {
+    background: rgba(0, 229, 255, 0.1);
+}
+
+.command-input__mic--active {
+    background: rgba(255, 23, 68, 0.2);
+    animation: nova-glow-breathe 1.5s ease-in-out infinite;
+}
+
+.command-input__field {
+    flex: 1;
+    background: transparent;
+    border: 1px solid var(--nova-border);
+    border-radius: var(--nova-radius-full);
+    padding: var(--nova-space-sm) var(--nova-space-md);
+    color: var(--nova-text-primary);
+    font-family: var(--nova-font-sans);
+    font-size: 14px;
+    outline: none;
+    transition: border-color var(--nova-transition-fast);
+}
+
+.command-input__field::placeholder {
+    color: var(--nova-text-muted);
+}
+
+.command-input__field:focus {
+    border-color: var(--nova-accent-cyan);
+    box-shadow: 0 0 8px rgba(0, 229, 255, 0.15);
+}
+
+.command-input__send {
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 50%;
+    font-size: 16px;
+    background: linear-gradient(135deg, var(--nova-accent-cyan), var(--nova-accent-blue));
+    color: var(--nova-bg-primary);
+    cursor: pointer;
+    transition: all var(--nova-transition-fast);
+    flex-shrink: 0;
+}
+
+.command-input__send:hover {
+    transform: scale(1.05);
+    box-shadow: var(--nova-glow-cyan);
+}

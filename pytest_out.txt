@@ -1,0 +1,972 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.12.8, pytest-9.0.2, pluggy-1.6.0
+rootdir: C:\Users\Gomathi\nova-ai-assistant\backend
+configfile: pytest.ini
+plugins: anyio-3.7.1, asyncio-1.3.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collected 44 items
+
+backend\tests\test_voice_pipeline.py .....................FFFFFFFFF..... [ 79%]
+.....ssss                                                                [100%]
+
+================================== FAILURES ===================================
+______________________ TestTTSEngine.test_init_defaults _______________________
+
+self = <tests.test_voice_pipeline.TestTTSEngine object at 0x000001BAF0B72E40>
+
+    def test_init_defaults(self):
+>       from voice.tts_engine import TTSEngine
+
+backend\tests\test_voice_pipeline.py:262: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+backend\voice\tts_engine.py:20: in <module>
+    class TTSEngine:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    class TTSEngine:
+        """
+        Text-to-speech using Piper TTS.
+        Model is loaded via CLI. Synthesized audio is queued and played
+        sequentially through a dedicated speaker thread.
+        """
+    
+        def __init__(
+            self,
+            model_path: str = "./models/piper/en_US-lessac-medium.onnx",
+            config_path: str = "./models/piper/en_US-lessac-medium.onnx.json",
+            binary_path: str = "./models/piper/piper/piper.exe",
+            speaker_id: int = 0,
+            length_scale: float = 1.0,
+            sentence_silence: float = 0.3,
+            output_sample_rate: int = 22050,
+            audio_device_index: Optional[int] = None,
+        ):
+            self.model_path = model_path
+            self.config_path = config_path
+            self.binary_path = binary_path
+            self.speaker_id = speaker_id
+            self.length_scale = length_scale
+            self.sentence_silence = sentence_silence
+            self.output_sample_rate = output_sample_rate
+            self.audio_device_index = audio_device_index
+    
+            self._playback_queue: queue.Queue = queue.Queue()
+            self._playback_thread: Optional[threading.Thread] = None
+            self._stop_event = threading.Event()
+            self._is_speaking = False
+    
+        def initialize(self):
+            """Verify the binary and model files exist."""
+            # Check if files exist
+            if not os.path.exists(self.binary_path):
+                logger.warning(f"Piper binary not found at: {self.binary_path}")
+            if not os.path.exists(self.model_path):
+                logger.warning(f"Piper model not found at: {self.model_path}")
+            logger.info("TTS Engine initialized (using binary CLI)")
+    
+        def start(self):
+            """Start the background playback thread."""
+            self.initialize()
+    
+            if self._playback_thread is not None and self._playback_thread.is_alive():
+                return
+    
+            self._stop_event.clear()
+            self._playback_thread = threading.Thread(
+                target=self._playback_loop,
+                name="nova-tts-speaker",
+                daemon=True,
+            )
+            self._playback_thread.start()
+            logger.info("TTS playback thread started")
+    
+        def _playback_loop(self):
+            """Continuously plays audio from the queue."""
+            import sounddevice as sd
+            import numpy as np
+    
+            while not self._stop_event.is_set():
+                try:
+                    # audio_data is already a numpy array of int16
+                    audio_data = self._playback_queue.get(timeout=0.5)
+                except queue.Empty:
+                    continue
+    
+                if audio_data is None:  # poison pill
+                    break
+    
+                try:
+                    self._is_speaking = True
+                    sd.play(
+                        audio_data,
+                        samplerate=self.output_sample_rate,
+                        device=self.audio_device_index,
+                    )
+                    sd.wait()  # block until playback completes
+    
+                except Exception as e:
+                    logger.error(f"Playback error: {e}")
+                finally:
+                    self._is_speaking = False
+                    self._playback_queue.task_done()
+    
+>       def synthesize(self, text: str) -> Optional[np.ndarray]:
+                                                    ^^
+E       NameError: name 'np' is not defined
+
+backend\voice\tts_engine.py:107: NameError
+_______________________ TestTTSEngine.test_init_custom ________________________
+
+self = <tests.test_voice_pipeline.TestTTSEngine object at 0x000001BAF0B72690>
+
+    def test_init_custom(self):
+>       from voice.tts_engine import TTSEngine
+
+backend\tests\test_voice_pipeline.py:270: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+backend\voice\tts_engine.py:20: in <module>
+    class TTSEngine:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    class TTSEngine:
+        """
+        Text-to-speech using Piper TTS.
+        Model is loaded via CLI. Synthesized audio is queued and played
+        sequentially through a dedicated speaker thread.
+        """
+    
+        def __init__(
+            self,
+            model_path: str = "./models/piper/en_US-lessac-medium.onnx",
+            config_path: str = "./models/piper/en_US-lessac-medium.onnx.json",
+            binary_path: str = "./models/piper/piper/piper.exe",
+            speaker_id: int = 0,
+            length_scale: float = 1.0,
+            sentence_silence: float = 0.3,
+            output_sample_rate: int = 22050,
+            audio_device_index: Optional[int] = None,
+        ):
+            self.model_path = model_path
+            self.config_path = config_path
+            self.binary_path = binary_path
+            self.speaker_id = speaker_id
+            self.length_scale = length_scale
+            self.sentence_silence = sentence_silence
+            self.output_sample_rate = output_sample_rate
+            self.audio_device_index = audio_device_index
+    
+            self._playback_queue: queue.Queue = queue.Queue()
+            self._playback_thread: Optional[threading.Thread] = None
+            self._stop_event = threading.Event()
+            self._is_speaking = False
+    
+        def initialize(self):
+            """Verify the binary and model files exist."""
+            # Check if files exist
+            if not os.path.exists(self.binary_path):
+                logger.warning(f"Piper binary not found at: {self.binary_path}")
+            if not os.path.exists(self.model_path):
+                logger.warning(f"Piper model not found at: {self.model_path}")
+            logger.info("TTS Engine initialized (using binary CLI)")
+    
+        def start(self):
+            """Start the background playback thread."""
+            self.initialize()
+    
+            if self._playback_thread is not None and self._playback_thread.is_alive():
+                return
+    
+            self._stop_event.clear()
+            self._playback_thread = threading.Thread(
+                target=self._playback_loop,
+                name="nova-tts-speaker",
+                daemon=True,
+            )
+            self._playback_thread.start()
+            logger.info("TTS playback thread started")
+    
+        def _playback_loop(self):
+            """Continuously plays audio from the queue."""
+            import sounddevice as sd
+            import numpy as np
+    
+            while not self._stop_event.is_set():
+                try:
+                    # audio_data is already a numpy array of int16
+                    audio_data = self._playback_queue.get(timeout=0.5)
+                except queue.Empty:
+                    continue
+    
+                if audio_data is None:  # poison pill
+                    break
+    
+                try:
+                    self._is_speaking = True
+                    sd.play(
+                        audio_data,
+                        samplerate=self.output_sample_rate,
+                        device=self.audio_device_index,
+                    )
+                    sd.wait()  # block until playback completes
+    
+                except Exception as e:
+                    logger.error(f"Playback error: {e}")
+                finally:
+                    self._is_speaking = False
+                    self._playback_queue.task_done()
+    
+>       def synthesize(self, text: str) -> Optional[np.ndarray]:
+                                                    ^^
+E       NameError: name 'np' is not defined
+
+backend\voice\tts_engine.py:107: NameError
+________________ TestTTSEngine.test_is_speaking_default_false _________________
+
+self = <tests.test_voice_pipeline.TestTTSEngine object at 0x000001BAF0B72180>
+
+    def test_is_speaking_default_false(self):
+>       from voice.tts_engine import TTSEngine
+
+backend\tests\test_voice_pipeline.py:284: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+backend\voice\tts_engine.py:20: in <module>
+    class TTSEngine:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    class TTSEngine:
+        """
+        Text-to-speech using Piper TTS.
+        Model is loaded via CLI. Synthesized audio is queued and played
+        sequentially through a dedicated speaker thread.
+        """
+    
+        def __init__(
+            self,
+            model_path: str = "./models/piper/en_US-lessac-medium.onnx",
+            config_path: str = "./models/piper/en_US-lessac-medium.onnx.json",
+            binary_path: str = "./models/piper/piper/piper.exe",
+            speaker_id: int = 0,
+            length_scale: float = 1.0,
+            sentence_silence: float = 0.3,
+            output_sample_rate: int = 22050,
+            audio_device_index: Optional[int] = None,
+        ):
+            self.model_path = model_path
+            self.config_path = config_path
+            self.binary_path = binary_path
+            self.speaker_id = speaker_id
+            self.length_scale = length_scale
+            self.sentence_silence = sentence_silence
+            self.output_sample_rate = output_sample_rate
+            self.audio_device_index = audio_device_index
+    
+            self._playback_queue: queue.Queue = queue.Queue()
+            self._playback_thread: Optional[threading.Thread] = None
+            self._stop_event = threading.Event()
+            self._is_speaking = False
+    
+        def initialize(self):
+            """Verify the binary and model files exist."""
+            # Check if files exist
+            if not os.path.exists(self.binary_path):
+                logger.warning(f"Piper binary not found at: {self.binary_path}")
+            if not os.path.exists(self.model_path):
+                logger.warning(f"Piper model not found at: {self.model_path}")
+            logger.info("TTS Engine initialized (using binary CLI)")
+    
+        def start(self):
+            """Start the background playback thread."""
+            self.initialize()
+    
+            if self._playback_thread is not None and self._playback_thread.is_alive():
+                return
+    
+            self._stop_event.clear()
+            self._playback_thread = threading.Thread(
+                target=self._playback_loop,
+                name="nova-tts-speaker",
+                daemon=True,
+            )
+            self._playback_thread.start()
+            logger.info("TTS playback thread started")
+    
+        def _playback_loop(self):
+            """Continuously plays audio from the queue."""
+            import sounddevice as sd
+            import numpy as np
+    
+            while not self._stop_event.is_set():
+                try:
+                    # audio_data is already a numpy array of int16
+                    audio_data = self._playback_queue.get(timeout=0.5)
+                except queue.Empty:
+                    continue
+    
+                if audio_data is None:  # poison pill
+                    break
+    
+                try:
+                    self._is_speaking = True
+                    sd.play(
+                        audio_data,
+                        samplerate=self.output_sample_rate,
+                        device=self.audio_device_index,
+                    )
+                    sd.wait()  # block until playback completes
+    
+                except Exception as e:
+                    logger.error(f"Playback error: {e}")
+                finally:
+                    self._is_speaking = False
+                    self._playback_queue.task_done()
+    
+>       def synthesize(self, text: str) -> Optional[np.ndarray]:
+                                                    ^^
+E       NameError: name 'np' is not defined
+
+backend\voice\tts_engine.py:107: NameError
+__________________ TestTTSEngine.test_synthesize_empty_text ___________________
+
+self = <tests.test_voice_pipeline.TestTTSEngine object at 0x000001BAF0B71E20>
+
+    def test_synthesize_empty_text(self):
+>       from voice.tts_engine import TTSEngine
+
+backend\tests\test_voice_pipeline.py:289: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+backend\voice\tts_engine.py:20: in <module>
+    class TTSEngine:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    class TTSEngine:
+        """
+        Text-to-speech using Piper TTS.
+        Model is loaded via CLI. Synthesized audio is queued and played
+        sequentially through a dedicated speaker thread.
+        """
+    
+        def __init__(
+            self,
+            model_path: str = "./models/piper/en_US-lessac-medium.onnx",
+            config_path: str = "./models/piper/en_US-lessac-medium.onnx.json",
+            binary_path: str = "./models/piper/piper/piper.exe",
+            speaker_id: int = 0,
+            length_scale: float = 1.0,
+            sentence_silence: float = 0.3,
+            output_sample_rate: int = 22050,
+            audio_device_index: Optional[int] = None,
+        ):
+            self.model_path = model_path
+            self.config_path = config_path
+            self.binary_path = binary_path
+            self.speaker_id = speaker_id
+            self.length_scale = length_scale
+            self.sentence_silence = sentence_silence
+            self.output_sample_rate = output_sample_rate
+            self.audio_device_index = audio_device_index
+    
+            self._playback_queue: queue.Queue = queue.Queue()
+            self._playback_thread: Optional[threading.Thread] = None
+            self._stop_event = threading.Event()
+            self._is_speaking = False
+    
+        def initialize(self):
+            """Verify the binary and model files exist."""
+            # Check if files exist
+            if not os.path.exists(self.binary_path):
+                logger.warning(f"Piper binary not found at: {self.binary_path}")
+            if not os.path.exists(self.model_path):
+                logger.warning(f"Piper model not found at: {self.model_path}")
+            logger.info("TTS Engine initialized (using binary CLI)")
+    
+        def start(self):
+            """Start the background playback thread."""
+            self.initialize()
+    
+            if self._playback_thread is not None and self._playback_thread.is_alive():
+                return
+    
+            self._stop_event.clear()
+            self._playback_thread = threading.Thread(
+                target=self._playback_loop,
+                name="nova-tts-speaker",
+                daemon=True,
+            )
+            self._playback_thread.start()
+            logger.info("TTS playback thread started")
+    
+        def _playback_loop(self):
+            """Continuously plays audio from the queue."""
+            import sounddevice as sd
+            import numpy as np
+    
+            while not self._stop_event.is_set():
+                try:
+                    # audio_data is already a numpy array of int16
+                    audio_data = self._playback_queue.get(timeout=0.5)
+                except queue.Empty:
+                    continue
+    
+                if audio_data is None:  # poison pill
+                    break
+    
+                try:
+                    self._is_speaking = True
+                    sd.play(
+                        audio_data,
+                        samplerate=self.output_sample_rate,
+                        device=self.audio_device_index,
+                    )
+                    sd.wait()  # block until playback completes
+    
+                except Exception as e:
+                    logger.error(f"Playback error: {e}")
+                finally:
+                    self._is_speaking = False
+                    self._playback_queue.task_done()
+    
+>       def synthesize(self, text: str) -> Optional[np.ndarray]:
+                                                    ^^
+E       NameError: name 'np' is not defined
+
+backend\voice\tts_engine.py:107: NameError
+________________ TestTTSEngine.test_synthesize_whitespace_only ________________
+
+self = <tests.test_voice_pipeline.TestTTSEngine object at 0x000001BAF0B71850>
+
+    def test_synthesize_whitespace_only(self):
+>       from voice.tts_engine import TTSEngine
+
+backend\tests\test_voice_pipeline.py:295: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+backend\voice\tts_engine.py:20: in <module>
+    class TTSEngine:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    class TTSEngine:
+        """
+        Text-to-speech using Piper TTS.
+        Model is loaded via CLI. Synthesized audio is queued and played
+        sequentially through a dedicated speaker thread.
+        """
+    
+        def __init__(
+            self,
+            model_path: str = "./models/piper/en_US-lessac-medium.onnx",
+            config_path: str = "./models/piper/en_US-lessac-medium.onnx.json",
+            binary_path: str = "./models/piper/piper/piper.exe",
+            speaker_id: int = 0,
+            length_scale: float = 1.0,
+            sentence_silence: float = 0.3,
+            output_sample_rate: int = 22050,
+            audio_device_index: Optional[int] = None,
+        ):
+            self.model_path = model_path
+            self.config_path = config_path
+            self.binary_path = binary_path
+            self.speaker_id = speaker_id
+            self.length_scale = length_scale
+            self.sentence_silence = sentence_silence
+            self.output_sample_rate = output_sample_rate
+            self.audio_device_index = audio_device_index
+    
+            self._playback_queue: queue.Queue = queue.Queue()
+            self._playback_thread: Optional[threading.Thread] = None
+            self._stop_event = threading.Event()
+            self._is_speaking = False
+    
+        def initialize(self):
+            """Verify the binary and model files exist."""
+            # Check if files exist
+            if not os.path.exists(self.binary_path):
+                logger.warning(f"Piper binary not found at: {self.binary_path}")
+            if not os.path.exists(self.model_path):
+                logger.warning(f"Piper model not found at: {self.model_path}")
+            logger.info("TTS Engine initialized (using binary CLI)")
+    
+        def start(self):
+            """Start the background playback thread."""
+            self.initialize()
+    
+            if self._playback_thread is not None and self._playback_thread.is_alive():
+                return
+    
+            self._stop_event.clear()
+            self._playback_thread = threading.Thread(
+                target=self._playback_loop,
+                name="nova-tts-speaker",
+                daemon=True,
+            )
+            self._playback_thread.start()
+            logger.info("TTS playback thread started")
+    
+        def _playback_loop(self):
+            """Continuously plays audio from the queue."""
+            import sounddevice as sd
+            import numpy as np
+    
+            while not self._stop_event.is_set():
+                try:
+                    # audio_data is already a numpy array of int16
+                    audio_data = self._playback_queue.get(timeout=0.5)
+                except queue.Empty:
+                    continue
+    
+                if audio_data is None:  # poison pill
+                    break
+    
+                try:
+                    self._is_speaking = True
+                    sd.play(
+                        audio_data,
+                        samplerate=self.output_sample_rate,
+                        device=self.audio_device_index,
+                    )
+                    sd.wait()  # block until playback completes
+    
+                except Exception as e:
+                    logger.error(f"Playback error: {e}")
+                finally:
+                    self._is_speaking = False
+                    self._playback_queue.task_done()
+    
+>       def synthesize(self, text: str) -> Optional[np.ndarray]:
+                                                    ^^
+E       NameError: name 'np' is not defined
+
+backend\voice\tts_engine.py:107: NameError
+__________________ TestTTSEngine.test_synthesize_calls_piper __________________
+
+self = <tests.test_voice_pipeline.TestTTSEngine object at 0x000001BAF0B71040>
+mock_popen = <MagicMock name='Popen' id='1902657364928'>
+
+    @patch("subprocess.Popen")
+    def test_synthesize_calls_piper(self, mock_popen):
+>       from voice.tts_engine import TTSEngine
+
+backend\tests\test_voice_pipeline.py:302: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+backend\voice\tts_engine.py:20: in <module>
+    class TTSEngine:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    class TTSEngine:
+        """
+        Text-to-speech using Piper TTS.
+        Model is loaded via CLI. Synthesized audio is queued and played
+        sequentially through a dedicated speaker thread.
+        """
+    
+        def __init__(
+            self,
+            model_path: str = "./models/piper/en_US-lessac-medium.onnx",
+            config_path: str = "./models/piper/en_US-lessac-medium.onnx.json",
+            binary_path: str = "./models/piper/piper/piper.exe",
+            speaker_id: int = 0,
+            length_scale: float = 1.0,
+            sentence_silence: float = 0.3,
+            output_sample_rate: int = 22050,
+            audio_device_index: Optional[int] = None,
+        ):
+            self.model_path = model_path
+            self.config_path = config_path
+            self.binary_path = binary_path
+            self.speaker_id = speaker_id
+            self.length_scale = length_scale
+            self.sentence_silence = sentence_silence
+            self.output_sample_rate = output_sample_rate
+            self.audio_device_index = audio_device_index
+    
+            self._playback_queue: queue.Queue = queue.Queue()
+            self._playback_thread: Optional[threading.Thread] = None
+            self._stop_event = threading.Event()
+            self._is_speaking = False
+    
+        def initialize(self):
+            """Verify the binary and model files exist."""
+            # Check if files exist
+            if not os.path.exists(self.binary_path):
+                logger.warning(f"Piper binary not found at: {self.binary_path}")
+            if not os.path.exists(self.model_path):
+                logger.warning(f"Piper model not found at: {self.model_path}")
+            logger.info("TTS Engine initialized (using binary CLI)")
+    
+        def start(self):
+            """Start the background playback thread."""
+            self.initialize()
+    
+            if self._playback_thread is not None and self._playback_thread.is_alive():
+                return
+    
+            self._stop_event.clear()
+            self._playback_thread = threading.Thread(
+                target=self._playback_loop,
+                name="nova-tts-speaker",
+                daemon=True,
+            )
+            self._playback_thread.start()
+            logger.info("TTS playback thread started")
+    
+        def _playback_loop(self):
+            """Continuously plays audio from the queue."""
+            import sounddevice as sd
+            import numpy as np
+    
+            while not self._stop_event.is_set():
+                try:
+                    # audio_data is already a numpy array of int16
+                    audio_data = self._playback_queue.get(timeout=0.5)
+                except queue.Empty:
+                    continue
+    
+                if audio_data is None:  # poison pill
+                    break
+    
+                try:
+                    self._is_speaking = True
+                    sd.play(
+                        audio_data,
+                        samplerate=self.output_sample_rate,
+                        device=self.audio_device_index,
+                    )
+                    sd.wait()  # block until playback completes
+    
+                except Exception as e:
+                    logger.error(f"Playback error: {e}")
+                finally:
+                    self._is_speaking = False
+                    self._playback_queue.task_done()
+    
+>       def synthesize(self, text: str) -> Optional[np.ndarray]:
+                                                    ^^
+E       NameError: name 'np' is not defined
+
+backend\voice\tts_engine.py:107: NameError
+_____________ TestTTSEngine.test_synthesize_handles_piper_failure _____________
+
+self = <tests.test_voice_pipeline.TestTTSEngine object at 0x000001BAF0B73B60>
+mock_popen = <MagicMock name='Popen' id='1902657597376'>
+
+    @patch("subprocess.Popen")
+    def test_synthesize_handles_piper_failure(self, mock_popen):
+>       from voice.tts_engine import TTSEngine
+
+backend\tests\test_voice_pipeline.py:327: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+backend\voice\tts_engine.py:20: in <module>
+    class TTSEngine:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    class TTSEngine:
+        """
+        Text-to-speech using Piper TTS.
+        Model is loaded via CLI. Synthesized audio is queued and played
+        sequentially through a dedicated speaker thread.
+        """
+    
+        def __init__(
+            self,
+            model_path: str = "./models/piper/en_US-lessac-medium.onnx",
+            config_path: str = "./models/piper/en_US-lessac-medium.onnx.json",
+            binary_path: str = "./models/piper/piper/piper.exe",
+            speaker_id: int = 0,
+            length_scale: float = 1.0,
+            sentence_silence: float = 0.3,
+            output_sample_rate: int = 22050,
+            audio_device_index: Optional[int] = None,
+        ):
+            self.model_path = model_path
+            self.config_path = config_path
+            self.binary_path = binary_path
+            self.speaker_id = speaker_id
+            self.length_scale = length_scale
+            self.sentence_silence = sentence_silence
+            self.output_sample_rate = output_sample_rate
+            self.audio_device_index = audio_device_index
+    
+            self._playback_queue: queue.Queue = queue.Queue()
+            self._playback_thread: Optional[threading.Thread] = None
+            self._stop_event = threading.Event()
+            self._is_speaking = False
+    
+        def initialize(self):
+            """Verify the binary and model files exist."""
+            # Check if files exist
+            if not os.path.exists(self.binary_path):
+                logger.warning(f"Piper binary not found at: {self.binary_path}")
+            if not os.path.exists(self.model_path):
+                logger.warning(f"Piper model not found at: {self.model_path}")
+            logger.info("TTS Engine initialized (using binary CLI)")
+    
+        def start(self):
+            """Start the background playback thread."""
+            self.initialize()
+    
+            if self._playback_thread is not None and self._playback_thread.is_alive():
+                return
+    
+            self._stop_event.clear()
+            self._playback_thread = threading.Thread(
+                target=self._playback_loop,
+                name="nova-tts-speaker",
+                daemon=True,
+            )
+            self._playback_thread.start()
+            logger.info("TTS playback thread started")
+    
+        def _playback_loop(self):
+            """Continuously plays audio from the queue."""
+            import sounddevice as sd
+            import numpy as np
+    
+            while not self._stop_event.is_set():
+                try:
+                    # audio_data is already a numpy array of int16
+                    audio_data = self._playback_queue.get(timeout=0.5)
+                except queue.Empty:
+                    continue
+    
+                if audio_data is None:  # poison pill
+                    break
+    
+                try:
+                    self._is_speaking = True
+                    sd.play(
+                        audio_data,
+                        samplerate=self.output_sample_rate,
+                        device=self.audio_device_index,
+                    )
+                    sd.wait()  # block until playback completes
+    
+                except Exception as e:
+                    logger.error(f"Playback error: {e}")
+                finally:
+                    self._is_speaking = False
+                    self._playback_queue.task_done()
+    
+>       def synthesize(self, text: str) -> Optional[np.ndarray]:
+                                                    ^^
+E       NameError: name 'np' is not defined
+
+backend\voice\tts_engine.py:107: NameError
+___________________ TestTTSEngine.test_cancel_clears_state ____________________
+
+self = <tests.test_voice_pipeline.TestTTSEngine object at 0x000001BAF0B73E90>
+
+    def test_cancel_clears_state(self):
+>       from voice.tts_engine import TTSEngine
+
+backend\tests\test_voice_pipeline.py:338: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+backend\voice\tts_engine.py:20: in <module>
+    class TTSEngine:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    class TTSEngine:
+        """
+        Text-to-speech using Piper TTS.
+        Model is loaded via CLI. Synthesized audio is queued and played
+        sequentially through a dedicated speaker thread.
+        """
+    
+        def __init__(
+            self,
+            model_path: str = "./models/piper/en_US-lessac-medium.onnx",
+            config_path: str = "./models/piper/en_US-lessac-medium.onnx.json",
+            binary_path: str = "./models/piper/piper/piper.exe",
+            speaker_id: int = 0,
+            length_scale: float = 1.0,
+            sentence_silence: float = 0.3,
+            output_sample_rate: int = 22050,
+            audio_device_index: Optional[int] = None,
+        ):
+            self.model_path = model_path
+            self.config_path = config_path
+            self.binary_path = binary_path
+            self.speaker_id = speaker_id
+            self.length_scale = length_scale
+            self.sentence_silence = sentence_silence
+            self.output_sample_rate = output_sample_rate
+            self.audio_device_index = audio_device_index
+    
+            self._playback_queue: queue.Queue = queue.Queue()
+            self._playback_thread: Optional[threading.Thread] = None
+            self._stop_event = threading.Event()
+            self._is_speaking = False
+    
+        def initialize(self):
+            """Verify the binary and model files exist."""
+            # Check if files exist
+            if not os.path.exists(self.binary_path):
+                logger.warning(f"Piper binary not found at: {self.binary_path}")
+            if not os.path.exists(self.model_path):
+                logger.warning(f"Piper model not found at: {self.model_path}")
+            logger.info("TTS Engine initialized (using binary CLI)")
+    
+        def start(self):
+            """Start the background playback thread."""
+            self.initialize()
+    
+            if self._playback_thread is not None and self._playback_thread.is_alive():
+                return
+    
+            self._stop_event.clear()
+            self._playback_thread = threading.Thread(
+                target=self._playback_loop,
+                name="nova-tts-speaker",
+                daemon=True,
+            )
+            self._playback_thread.start()
+            logger.info("TTS playback thread started")
+    
+        def _playback_loop(self):
+            """Continuously plays audio from the queue."""
+            import sounddevice as sd
+            import numpy as np
+    
+            while not self._stop_event.is_set():
+                try:
+                    # audio_data is already a numpy array of int16
+                    audio_data = self._playback_queue.get(timeout=0.5)
+                except queue.Empty:
+                    continue
+    
+                if audio_data is None:  # poison pill
+                    break
+    
+                try:
+                    self._is_speaking = True
+                    sd.play(
+                        audio_data,
+                        samplerate=self.output_sample_rate,
+                        device=self.audio_device_index,
+                    )
+                    sd.wait()  # block until playback completes
+    
+                except Exception as e:
+                    logger.error(f"Playback error: {e}")
+                finally:
+                    self._is_speaking = False
+                    self._playback_queue.task_done()
+    
+>       def synthesize(self, text: str) -> Optional[np.ndarray]:
+                                                    ^^
+E       NameError: name 'np' is not defined
+
+backend\voice\tts_engine.py:107: NameError
+_____________________ TestTTSEngine.test_stop_sets_event ______________________
+
+self = <tests.test_voice_pipeline.TestTTSEngine object at 0x000001BAF0B941D0>
+
+    def test_stop_sets_event(self):
+>       from voice.tts_engine import TTSEngine
+
+backend\tests\test_voice_pipeline.py:348: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+backend\voice\tts_engine.py:20: in <module>
+    class TTSEngine:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    class TTSEngine:
+        """
+        Text-to-speech using Piper TTS.
+        Model is loaded via CLI. Synthesized audio is queued and played
+        sequentially through a dedicated speaker thread.
+        """
+    
+        def __init__(
+            self,
+            model_path: str = "./models/piper/en_US-lessac-medium.onnx",
+            config_path: str = "./models/piper/en_US-lessac-medium.onnx.json",
+            binary_path: str = "./models/piper/piper/piper.exe",
+            speaker_id: int = 0,
+            length_scale: float = 1.0,
+            sentence_silence: float = 0.3,
+            output_sample_rate: int = 22050,
+            audio_device_index: Optional[int] = None,
+        ):
+            self.model_path = model_path
+            self.config_path = config_path
+            self.binary_path = binary_path
+            self.speaker_id = speaker_id
+            self.length_scale = length_scale
+            self.sentence_silence = sentence_silence
+            self.output_sample_rate = output_sample_rate
+            self.audio_device_index = audio_device_index
+    
+            self._playback_queue: queue.Queue = queue.Queue()
+            self._playback_thread: Optional[threading.Thread] = None
+            self._stop_event = threading.Event()
+            self._is_speaking = False
+    
+        def initialize(self):
+            """Verify the binary and model files exist."""
+            # Check if files exist
+            if not os.path.exists(self.binary_path):
+                logger.warning(f"Piper binary not found at: {self.binary_path}")
+            if not os.path.exists(self.model_path):
+                logger.warning(f"Piper model not found at: {self.model_path}")
+            logger.info("TTS Engine initialized (using binary CLI)")
+    
+        def start(self):
+            """Start the background playback thread."""
+            self.initialize()
+    
+            if self._playback_thread is not None and self._playback_thread.is_alive():
+                return
+    
+            self._stop_event.clear()
+            self._playback_thread = threading.Thread(
+                target=self._playback_loop,
+                name="nova-tts-speaker",
+                daemon=True,
+            )
+            self._playback_thread.start()
+            logger.info("TTS playback thread started")
+    
+        def _playback_loop(self):
+            """Continuously plays audio from the queue."""
+            import sounddevice as sd
+            import numpy as np
+    
+            while not self._stop_event.is_set():
+                try:
+                    # audio_data is already a numpy array of int16
+                    audio_data = self._playback_queue.get(timeout=0.5)
+                except queue.Empty:
+                    continue
+    
+                if audio_data is None:  # poison pill
+                    break
+    
+                try:
+                    self._is_speaking = True
+                    sd.play(
+                        audio_data,
+                        samplerate=self.output_sample_rate,
+                        device=self.audio_device_index,
+                    )
+                    sd.wait()  # block until playback completes
+    
+                except Exception as e:
+                    logger.error(f"Playback error: {e}")
+                finally:
+                    self._is_speaking = False
+                    self._playback_queue.task_done()
+    
+>       def synthesize(self, text: str) -> Optional[np.ndarray]:
+                                                    ^^
+E       NameError: name 'np' is not defined
+
+backend\voice\tts_engine.py:107: NameError
+=========================== short test summary info ===========================
+FAILED backend\tests\test_voice_pipeline.py::TestTTSEngine::test_init_defaults
+FAILED backend\tests\test_voice_pipeline.py::TestTTSEngine::test_init_custom
+FAILED backend\tests\test_voice_pipeline.py::TestTTSEngine::test_is_speaking_default_false
+FAILED backend\tests\test_voice_pipeline.py::TestTTSEngine::test_synthesize_empty_text
+FAILED backend\tests\test_voice_pipeline.py::TestTTSEngine::test_synthesize_whitespace_only
+FAILED backend\tests\test_voice_pipeline.py::TestTTSEngine::test_synthesize_calls_piper
+FAILED backend\tests\test_voice_pipeline.py::TestTTSEngine::test_synthesize_handles_piper_failure
+FAILED backend\tests\test_voice_pipeline.py::TestTTSEngine::test_cancel_clears_state
+FAILED backend\tests\test_voice_pipeline.py::TestTTSEngine::test_stop_sets_event
+=================== 9 failed, 31 passed, 4 skipped in 1.34s ===================

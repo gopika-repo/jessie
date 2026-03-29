@@ -1,0 +1,48 @@
+{
+  "name": "nova-ai-assistant",
+  "version": "1.0.0",
+  "description": "NOVA — AI Desktop Assistant with voice commands, MCP tool servers, and persistent memory",
+  "main": "electron/main.js",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently \"npm run dev:frontend\" \"npm run dev:backend\"",
+    "dev:frontend": "cd frontend && npm run dev",
+    "dev:backend": "cd backend && uvicorn main:app --reload --host 0.0.0.0 --port 8000",
+    "dev:electron": "electron .",
+    "start": "concurrently \"npm run dev:frontend\" \"npm run dev:backend\" \"npm run dev:electron\"",
+    "build:frontend": "cd frontend && npm run build",
+    "build:electron": "electron-builder --config electron-builder.yml",
+    "build": "npm run build:frontend && npm run build:electron",
+    "lint": "cd frontend && npm run lint",
+    "test:frontend": "cd frontend && npm run test",
+    "test:backend": "cd backend && pytest",
+    "test": "npm run test:frontend && npm run test:backend",
+    "setup": "npm install && cd frontend && npm install && pip install -r requirements.txt",
+    "mcp:browser": "python -m mcp_servers.browser.server",
+    "mcp:whatsapp": "python -m mcp_servers.whatsapp.server",
+    "mcp:notes": "python -m mcp_servers.notes.server",
+    "mcp:files": "python -m mcp_servers.files.server",
+    "mcp:system": "python -m mcp_servers.system.server",
+    "mcp:calendar": "python -m mcp_servers.calendar.server",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "docker:logs": "docker-compose logs -f"
+  },
+  "dependencies": {
+    "electron": "^33.2.0",
+    "electron-store": "^10.0.0",
+    "electron-updater": "^6.3.9"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "electron-builder": "^25.1.8",
+    "electron-devtools-installer": "^3.2.0",
+    "wait-on": "^8.0.3"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  },
+  "author": "Gomathi D",
+  "license": "MIT"
+}

@@ -1,0 +1,19 @@
+.waveform {
+    text-align: center;
+}
+
+.waveform__title {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--nova-accent-cyan);
+    margin-bottom: var(--nova-space-sm);
+    text-shadow: var(--nova-glow-cyan);
+}
+
+.waveform__canvas {
+    width: 100%;
+    height: 120px;
+    border-radius: var(--nova-radius-sm);
+}

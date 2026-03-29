@@ -1,0 +1,134 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.12.8, pytest-9.0.2, pluggy-1.6.0 -- C:\Users\Gomathi\AppData\Local\Programs\Python\Python312\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\Gomathi\nova-ai-assistant\backend
+configfile: pytest.ini
+plugins: anyio-3.7.1, asyncio-1.3.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 44 items
+
+tests/test_voice_pipeline.py::TestWakeWordDetector::test_init_stores_config PASSED [  2%]
+tests/test_voice_pipeline.py::TestWakeWordDetector::test_not_initialized_by_default PASSED [  4%]
+tests/test_voice_pipeline.py::TestWakeWordDetector::test_start_calls_initialize_if_needed PASSED [  6%]
+tests/test_voice_pipeline.py::TestWakeWordDetector::test_stop_sets_event PASSED [  9%]
+tests/test_voice_pipeline.py::TestWakeWordDetector::test_pause_sets_stop_event PASSED [ 11%]
+tests/test_voice_pipeline.py::TestWakeWordDetector::test_cleanup_releases_resources FAILED [ 13%]
+tests/test_voice_pipeline.py::TestAudioRecorder::test_init_defaults PASSED [ 15%]
+tests/test_voice_pipeline.py::TestAudioRecorder::test_init_custom PASSED [ 18%]
+tests/test_voice_pipeline.py::TestAudioRecorder::test_frame_size_calculation PASSED [ 20%]
+tests/test_voice_pipeline.py::TestAudioRecorder::test_max_frames_calculation PASSED [ 22%]
+tests/test_voice_pipeline.py::TestAudioRecorder::test_is_recording_default_false PASSED [ 25%]
+tests/test_voice_pipeline.py::TestAudioRecorder::test_stop_sets_event PASSED [ 27%]
+tests/test_voice_pipeline.py::TestAudioRecorder::test_frames_to_wav_produces_valid_wav PASSED [ 29%]
+tests/test_voice_pipeline.py::TestAudioRecorder::test_get_raw_pcm PASSED [ 31%]
+tests/test_voice_pipeline.py::TestTranscriber::test_init_defaults PASSED [ 34%]
+tests/test_voice_pipeline.py::TestTranscriber::test_not_loaded_by_default PASSED [ 36%]
+tests/test_voice_pipeline.py::TestTranscriber::test_transcribe_bytes_empty_input PASSED [ 38%]
+tests/test_voice_pipeline.py::TestTranscriber::test_transcribe_bytes_none_input PASSED [ 40%]
+tests/test_voice_pipeline.py::TestTranscriber::test_resolve_device_auto_cpu PASSED [ 43%]
+tests/test_voice_pipeline.py::TestTranscriber::test_resolve_device_explicit PASSED [ 45%]
+tests/test_voice_pipeline.py::TestTranscriber::test_transcribe_file_calls_load PASSED [ 47%]
+tests/test_voice_pipeline.py::TestTTSEngine::test_init_defaults PASSED   [ 50%]
+tests/test_voice_pipeline.py::TestTTSEngine::test_init_custom PASSED     [ 52%]
+tests/test_voice_pipeline.py::TestTTSEngine::test_is_speaking_default_false PASSED [ 54%]
+tests/test_voice_pipeline.py::TestTTSEngine::test_synthesize_empty_text PASSED [ 56%]
+tests/test_voice_pipeline.py::TestTTSEngine::test_synthesize_whitespace_only PASSED [ 59%]
+tests/test_voice_pipeline.py::TestTTSEngine::test_synthesize_calls_piper PASSED [ 61%]
+tests/test_voice_pipeline.py::TestTTSEngine::test_synthesize_handles_piper_failure PASSED [ 63%]
+tests/test_voice_pipeline.py::TestTTSEngine::test_cancel_clears_state FAILED [ 65%]
+tests/test_voice_pipeline.py::TestTTSEngine::test_stop_sets_event PASSED [ 68%]
+tests/test_voice_pipeline.py::TestVoicePipeline::test_init_defaults PASSED [ 70%]
+tests/test_voice_pipeline.py::TestVoicePipeline::test_init_with_callbacks PASSED [ 72%]
+tests/test_voice_pipeline.py::TestVoicePipeline::test_emit_calls_callback PASSED [ 75%]
+tests/test_voice_pipeline.py::TestVoicePipeline::test_emit_handles_callback_error PASSED [ 77%]
+tests/test_voice_pipeline.py::TestVoicePipeline::test_emit_noop_without_callback PASSED [ 79%]
+tests/test_voice_pipeline.py::TestVoicePipeline::test_process_text_returns_echo PASSED [ 81%]
+tests/test_voice_pipeline.py::TestVoicePipeline::test_process_text_with_custom_command PASSED [ 84%]
+tests/test_voice_pipeline.py::TestVoicePipeline::test_process_text_handles_command_error PASSED [ 86%]
+tests/test_voice_pipeline.py::TestVoicePipeline::test_cfg_helper_returns_default PASSED [ 88%]
+tests/test_voice_pipeline.py::TestVoicePipeline::test_cfg_helper_reads_config PASSED [ 90%]
+tests/test_voice_pipeline.py::TestVoiceWebSocket::test_broadcast_no_connections FAILED [ 93%]
+tests/test_voice_pipeline.py::TestVoiceWebSocket::test_broadcast_sends_to_connections FAILED [ 95%]
+tests/test_voice_pipeline.py::TestVoiceWebSocket::test_broadcast_removes_dead_connections FAILED [ 97%]
+tests/test_voice_pipeline.py::TestVoiceWebSocket::test_broadcast_json_format FAILED [100%]
+
+================================== FAILURES ===================================
+____________ TestWakeWordDetector.test_cleanup_releases_resources _____________
+tests\test_voice_pipeline.py:94: in test_cleanup_releases_resources
+    det._porcupine.delete.assert_called_once()
+    ^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'NoneType' object has no attribute 'delete'
+---------------------------- Captured stderr call -----------------------------
+[32m2026-03-22 22:43:00[0m | [1mINFO    [0m | [36mvoice.wake_word[0m:[36mstop[0m:[36m127[0m | [1mWake word detection stopped[0m
+[32m2026-03-22 22:43:00[0m | [1mINFO    [0m | [36mvoice.wake_word[0m:[36mcleanup[0m:[36m159[0m | [1mWake word resources released[0m
+___________________ TestTTSEngine.test_cancel_clears_state ____________________
+tests\test_voice_pipeline.py:337: in test_cancel_clears_state
+    with patch("sounddevice.stop"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py:1451: in __enter__
+    self.target = self.getter()
+                  ^^^^^^^^^^^^^
+..\..\AppData\Local\Programs\Python\Python312\Lib\pkgutil.py:513: in resolve_name
+    mod = importlib.import_module(modname)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\AppData\Local\Programs\Python\Python312\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1324: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'sounddevice'
+______________ TestVoiceWebSocket.test_broadcast_no_connections _______________
+tests\test_voice_pipeline.py:467: in test_broadcast_no_connections
+    from api.voice_ws import _broadcast, _active_connections
+api\voice_ws.py:25: in <module>
+    from fastapi import APIRouter, WebSocket, WebSocketDisconnect
+E   ModuleNotFoundError: No module named 'fastapi'
+___________ TestVoiceWebSocket.test_broadcast_sends_to_connections ____________
+tests\test_voice_pipeline.py:474: in test_broadcast_sends_to_connections
+    from api.voice_ws import _broadcast, _active_connections
+api\voice_ws.py:25: in <module>
+    from fastapi import APIRouter, WebSocket, WebSocketDisconnect
+E   ModuleNotFoundError: No module named 'fastapi'
+_________ TestVoiceWebSocket.test_broadcast_removes_dead_connections __________
+tests\test_voice_pipeline.py:489: in test_broadcast_removes_dead_connections
+    from api.voice_ws import _broadcast, _active_connections
+api\voice_ws.py:25: in <module>
+    from fastapi import APIRouter, WebSocket, WebSocketDisconnect
+E   ModuleNotFoundError: No module named 'fastapi'
+________________ TestVoiceWebSocket.test_broadcast_json_format ________________
+tests\test_voice_pipeline.py:501: in test_broadcast_json_format
+    from api.voice_ws import _broadcast, _active_connections
+api\voice_ws.py:25: in <module>
+    from fastapi import APIRouter, WebSocket, WebSocketDisconnect
+E   ModuleNotFoundError: No module named 'fastapi'
+============================== warnings summary ===============================
+tests/test_voice_pipeline.py::TestWakeWordDetector::test_start_calls_initialize_if_needed
+  C:\Users\Gomathi\AppData\Local\Programs\Python\Python312\Lib\site-packages\_pytest\threadexception.py:58: PytestUnhandledThreadExceptionWarning: Exception in thread nova-wake-word
+  
+  Traceback (most recent call last):
+    File "C:\Users\Gomathi\AppData\Local\Programs\Python\Python312\Lib\threading.py", line 1075, in _bootstrap_inner
+      self.run()
+    File "C:\Users\Gomathi\AppData\Local\Programs\Python\Python312\Lib\threading.py", line 1012, in run
+      self._target(*self._args, **self._kwargs)
+    File "C:\Users\Gomathi\nova-ai-assistant\backend\voice\wake_word.py", line 99, in _listen_loop
+      self._recorder.start()
+      ^^^^^^^^^^^^^^^^^^^^
+  AttributeError: 'NoneType' object has no attribute 'start'
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_voice_pipeline.py::TestWakeWordDetector::test_cleanup_releases_resources
+FAILED tests/test_voice_pipeline.py::TestTTSEngine::test_cancel_clears_state
+FAILED tests/test_voice_pipeline.py::TestVoiceWebSocket::test_broadcast_no_connections
+FAILED tests/test_voice_pipeline.py::TestVoiceWebSocket::test_broadcast_sends_to_connections
+FAILED tests/test_voice_pipeline.py::TestVoiceWebSocket::test_broadcast_removes_dead_connections
+FAILED tests/test_voice_pipeline.py::TestVoiceWebSocket::test_broadcast_json_format
+=================== 6 failed, 38 passed, 1 warning in 3.25s ===================
