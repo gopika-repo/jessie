@@ -42,5 +42,5 @@ Write-Host "✅ Setup complete!" -ForegroundColor Green
 Write-Host ""
 Write-Host "Next steps:" -ForegroundColor White
 Write-Host "  1. Edit .env with your API keys" -ForegroundColor Gray
-Write-Host "  2. Pull the LLM model: ollama pull llama3.3" -ForegroundColor Gray
+Write-Host "  2. Pull the LLM model: ollama pull llama3.2" -ForegroundColor Gray
 Write-Host "  3. Start: npm run start" -ForegroundColor Gray

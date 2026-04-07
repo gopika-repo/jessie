@@ -1,131 +1,82 @@
-import { useRef, useEffect, useCallback } from 'react';
-import { useNovaStore } from '@store/novaStore';
+import { useRef, useEffect } from 'react';
 
-/**
- * ParticleBackground — Full-screen canvas with floating particles
- * that react to the NOVA audio amplitude and state.
- */
-export default function ParticleBackground() {
-    const canvasRef = useRef(null);
-    const particlesRef = useRef([]);
-    const animFrameRef = useRef(null);
+export default function ParticleBackground({ audioAmplitude = 0 }) {
+  const canvasRef = useRef(null);
+  const particles = useRef([]);
 
-    const initParticles = useCallback((width, height) => {
-        const particles = [];
-        const count = 140;
-        for (let i = 0; i < count; i++) {
-            particles.push({
-                x: Math.random() * width,
-                y: Math.random() * height,
-                vx: (Math.random() - 0.5) * 0.3,
-                vy: (Math.random() - 0.5) * 0.3,
-                radius: Math.random() * 1.8 + 0.3,
-                baseRadius: Math.random() * 1.8 + 0.3,
-                opacity: Math.random() * 0.4 + 0.1,
-                baseOpacity: Math.random() * 0.4 + 0.1,
-                hue: Math.random() > 0.7 ? 270 : 187, // purple or cyan
-            });
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let animationFrameId;
+
+    const resize = () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    };
+    window.addEventListener('resize', resize);
+    resize();
+
+    // Initialize 80 dots
+    if (particles.current.length === 0) {
+      for (let i = 0; i < 80; i++) {
+        particles.current.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          vx: (Math.random() - 0.5) * 0.4,
+          vy: (Math.random() - 0.5) * 0.4,
+          radius: Math.random() * 1.5 + 0.5,
+        });
+      }
+    }
+
+    const draw = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      
+      const speedMultiplier = 1 + (audioAmplitude * 5); // move faster when speaking
+
+      particles.current.forEach((p, index) => {
+        p.x += p.vx * speedMultiplier;
+        p.y += p.vy * speedMultiplier;
+
+        if (p.x < 0) p.x = canvas.width;
+        if (p.x > canvas.width) p.x = 0;
+        if (p.y < 0) p.y = canvas.height;
+        if (p.y > canvas.height) p.y = 0;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+        ctx.fill();
+
+        // Check distance to others
+        for (let j = index + 1; j < particles.current.length; j++) {
+          const p2 = particles.current[j];
+          const dx = p.x - p2.x;
+          const dy = p.y - p2.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+
+          if (dist < 120) {
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.strokeStyle = `rgba(255, 255, 255, ${0.15 - (dist/120)*0.15})`;
+            ctx.lineWidth = 0.5;
+            ctx.stroke();
+          }
         }
-        return particles;
-    }, []);
+      });
 
-    useEffect(() => {
-        const canvas = canvasRef.current;
-        if (!canvas) return;
+      animationFrameId = requestAnimationFrame(draw);
+    };
 
-        const ctx = canvas.getContext('2d');
-        let width, height;
+    draw();
 
-        const resize = () => {
-            width = canvas.width = window.innerWidth;
-            height = canvas.height = window.innerHeight;
-            particlesRef.current = initParticles(width, height);
-        };
+    return () => {
+      window.removeEventListener('resize', resize);
+      cancelAnimationFrame(animationFrameId);
+    };
+  }, [audioAmplitude]);
 
-        resize();
-        window.addEventListener('resize', resize);
-
-        const draw = () => {
-            const audioLevel = useNovaStore.getState().audioLevel;
-            const novaState = useNovaStore.getState().novaState;
-
-            ctx.clearRect(0, 0, width, height);
-
-            // Subtle radial gradient overlay
-            const grad = ctx.createRadialGradient(
-                width * 0.5, height * 0.45, 0,
-                width * 0.5, height * 0.45, width * 0.5
-            );
-            grad.addColorStop(0, 'rgba(6, 182, 212, 0.015)');
-            grad.addColorStop(0.5, 'rgba(139, 92, 246, 0.008)');
-            grad.addColorStop(1, 'transparent');
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, width, height);
-
-            const speedMultiplier = novaState === 'listening' ? 2.5
-                : novaState === 'thinking' ? 1.8
-                : novaState === 'speaking' ? 1.5
-                : 1;
-
-            const sizeBoost = audioLevel * 3;
-
-            for (const p of particlesRef.current) {
-                // Update position
-                p.x += p.vx * speedMultiplier;
-                p.y += p.vy * speedMultiplier;
-
-                // Wrap around edges
-                if (p.x < 0) p.x = width;
-                if (p.x > width) p.x = 0;
-                if (p.y < 0) p.y = height;
-                if (p.y > height) p.y = 0;
-
-                // Audio-reactive size and opacity
-                p.radius = p.baseRadius + sizeBoost;
-                p.opacity = p.baseOpacity + audioLevel * 0.3;
-
-                // Draw particle
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-                const hue = p.hue;
-                const sat = hue === 187 ? '80%' : '70%';
-                const light = hue === 187 ? '47%' : '66%';
-                ctx.fillStyle = `hsla(${hue}, ${sat}, ${light}, ${p.opacity})`;
-                ctx.fill();
-            }
-
-            // Draw connection lines between nearby particles
-            for (let i = 0; i < particlesRef.current.length; i++) {
-                for (let j = i + 1; j < particlesRef.current.length; j++) {
-                    const a = particlesRef.current[i];
-                    const b = particlesRef.current[j];
-                    const dx = a.x - b.x;
-                    const dy = a.y - b.y;
-                    const dist = Math.sqrt(dx * dx + dy * dy);
-                    const maxDist = 100 + audioLevel * 60;
-
-                    if (dist < maxDist) {
-                        const alpha = (1 - dist / maxDist) * 0.08;
-                        ctx.beginPath();
-                        ctx.moveTo(a.x, a.y);
-                        ctx.lineTo(b.x, b.y);
-                        ctx.strokeStyle = `rgba(6, 182, 212, ${alpha})`;
-                        ctx.lineWidth = 0.5;
-                        ctx.stroke();
-                    }
-                }
-            }
-
-            animFrameRef.current = requestAnimationFrame(draw);
-        };
-
-        draw();
-
-        return () => {
-            window.removeEventListener('resize', resize);
-            cancelAnimationFrame(animFrameRef.current);
-        };
-    }, [initParticles]);
-
-    return <canvas ref={canvasRef} className="particle-canvas" />;
+  return <canvas ref={canvasRef} className="absolute inset-0 z-0 pointer-events-none" />;
 }

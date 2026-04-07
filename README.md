@@ -57,7 +57,7 @@
 ### 1. Prerequisites
 - **Node.js** v18+ 
 - **Python** v3.10+
-- **Ollama** installed running `llama3.3` (`ollama pull llama3.3`)
+- **Ollama** installed running `llama3.2` (`ollama pull llama3.2`)
 
 ### 2. Environment Preparation
 

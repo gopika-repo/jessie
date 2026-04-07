@@ -22,7 +22,7 @@ export const useNovaStore = create((set, get) => ({
     // ── Task feed ─────────────────────────────────────────────
     tasks: [
         { id: 1, text: 'System initialized', time: 'Just now', status: 'done', tag: 'system' },
-        { id: 2, text: 'LLM model loaded (llama3.3)', time: '2s ago', status: 'done', tag: 'llm' },
+        { id: 2, text: 'LLM model loaded (llama3.2)', time: '2s ago', status: 'done', tag: 'llm' },
         { id: 3, text: 'Memory store connected', time: '3s ago', status: 'done', tag: 'memory' },
         { id: 4, text: 'Ambient suggestions active', time: '4s ago', status: 'done', tag: 'ambient' },
         { id: 5, text: 'Waiting for command…', time: 'Now', status: 'active', tag: 'core' },

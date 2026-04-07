@@ -23,7 +23,7 @@ If you DO NOT need to use a tool, simply reply with your final conversational re
 """
 
 class LLMClient:
-    def __init__(self, model: str = "llama3.3", base_url: str = "http://localhost:11434"):
+    def __init__(self, model: str = "llama3.2", base_url: str = "http://localhost:11434"):
         self.model = model
         self.base_url = base_url
         self.client = httpx.AsyncClient(timeout=120.0)

@@ -1,34 +1,50 @@
 import asyncio
 import base64
 import logging
+import subprocess
 from typing import Any, Dict, List, Optional
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-from playwright.async_api import async_playwright, Browser, Page, Playwright
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
 logger = logging.getLogger("BrowserMCP")
 
-app = FastAPI(title="Browser MCP Server", description="MCP server for browser automation via Playwright", version="1.0.0")
+app = FastAPI(
+    title="Browser MCP Server",
+    description="MCP server for browser automation",
+    version="2.0.0"
+)
 
-# Global variables to hold the browser and page
-playwright_instance: Optional[Playwright] = None
-browser_instance: Optional[Browser] = None
-page_instance: Optional[Page] = None
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# ---------- Optional Playwright support ----------
+playwright_instance = None
+browser_instance = None
+page_instance = None
+USE_PLAYWRIGHT = False
 
 @app.on_event("startup")
 async def startup_event():
-    global playwright_instance, browser_instance, page_instance
+    global playwright_instance, browser_instance, page_instance, USE_PLAYWRIGHT
     try:
+        from playwright.async_api import async_playwright
         playwright_instance = await async_playwright().start()
-        # Launch headed so we can see what's happening, or headless if preferred.
         browser_instance = await playwright_instance.chromium.launch(headless=False)
         context = await browser_instance.new_context()
         page_instance = await context.new_page()
-        logger.info("Playwright browser initialized.")
+        USE_PLAYWRIGHT = True
+        logger.info("✅ Playwright browser initialized (full mode)")
     except Exception as e:
-        logger.error(f"Failed to initialize Playwright: {e}")
+        logger.warning(f"⚠️  Playwright not available ({e}), using subprocess fallback")
+        USE_PLAYWRIGHT = False
 
 @app.on_event("shutdown")
 async def shutdown_event():
@@ -37,11 +53,13 @@ async def shutdown_event():
         await browser_instance.close()
     if playwright_instance:
         await playwright_instance.stop()
-    logger.info("Playwright browser stopped.")
+    logger.info("Browser MCP stopped.")
+
 
 class ToolRequest(BaseModel):
     tool_name: str
-    parameters: Dict[str, Any]
+    parameters: Dict[str, Any] = {}
+
 
 # Defined Tools
 TOOLS = [
@@ -79,105 +97,123 @@ TOOLS = [
             "type": "object",
             "properties": {
                 "text": {"type": "string"},
-                "selector": {"type": "string", "description": "Optional CSS selector to target"}
+                "selector": {"type": "string", "description": "Optional CSS selector"}
             },
             "required": ["text"]
         }
     },
     {
         "name": "get_page_content",
-        "description": "Return the visible text or HTML content of the current page",
-        "parameters": {
-            "type": "object",
-            "properties": {}
-        }
-    },
-    {
-        "name": "scroll",
-        "description": "Scroll the page up or down",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "direction": {"type": "string", "enum": ["up", "down"]},
-                "amount": {"type": "integer"}
-            },
-            "required": ["direction", "amount"]
-        }
+        "description": "Return the visible text content of the current page",
+        "parameters": {"type": "object", "properties": {}}
     },
     {
         "name": "take_screenshot",
-        "description": "Take a screenshot of the current page and return as base64 string",
-        "parameters": {
-            "type": "object",
-            "properties": {}
-        }
+        "description": "Take a screenshot of the current page",
+        "parameters": {"type": "object", "properties": {}}
     }
 ]
+
+
+@app.get("/health")
+async def health():
+    return {
+        "status": "ok",
+        "mode": "playwright" if USE_PLAYWRIGHT else "subprocess",
+        "service": "browser_mcp"
+    }
+
 
 @app.get("/tools")
 async def get_tools():
     return {"tools": TOOLS}
 
+
 @app.post("/execute")
 async def execute_tool(req: ToolRequest):
     global page_instance
-    if not page_instance:
-        raise HTTPException(status_code=500, detail="Browser page is not initialized")
-    
     tool = req.tool_name
     params = req.parameters
-    logger.info(f"Executing tool {tool} with params {params}")
-    
+    logger.info(f"Executing tool '{tool}' with params {params}")
+
     try:
+        # ── open_url ──────────────────────────────────────────
         if tool == "open_url":
-            url = params.get("url")
-            await page_instance.goto(url, wait_until="networkidle")
-            return {"status": "success", "url": page_instance.url}
-            
-        elif tool == "google_search":
-            query = params.get("query")
-            await page_instance.goto(f"https://www.google.com/search?q={query}")
-            return {"status": "success", "query": query}
-            
-        elif tool == "click_element":
-            selector = params.get("selector")
-            await page_instance.wait_for_selector(selector)
-            await page_instance.click(selector)
-            return {"status": "success", "selector": selector}
-            
-        elif tool == "type_text":
-            text = params.get("text")
-            selector = params.get("selector")
-            if selector:
-                await page_instance.wait_for_selector(selector)
-                await page_instance.fill(selector, text)
+            url = params.get("url", "https://google.com")
+            if USE_PLAYWRIGHT and page_instance:
+                await page_instance.goto(url, wait_until="domcontentloaded")
+                return {"result": f"Opened {url} in Playwright browser", "status": "success"}
             else:
-                await page_instance.keyboard.type(text)
-            return {"status": "success", "text_typed": text}
-            
+                subprocess.Popen(["start", url], shell=True)
+                return {"result": f"Opened {url} in default browser", "status": "success"}
+
+        # ── google_search ─────────────────────────────────────
+        elif tool == "google_search":
+            query = params.get("query", "")
+            url = f"https://www.google.com/search?q={query.replace(' ', '+')}"
+            if USE_PLAYWRIGHT and page_instance:
+                await page_instance.goto(url, wait_until="domcontentloaded")
+                return {"result": f"Searched Google for: {query}", "status": "success"}
+            else:
+                subprocess.Popen(["start", url], shell=True)
+                return {"result": f"Searched Google for: {query}", "status": "success"}
+
+        # ── click_element ─────────────────────────────────────
+        elif tool == "click_element":
+            selector = params.get("selector", "")
+            if USE_PLAYWRIGHT and page_instance:
+                await page_instance.wait_for_selector(selector, timeout=5000)
+                await page_instance.click(selector)
+                return {"result": f"Clicked element: {selector}", "status": "success"}
+            else:
+                return {"result": "click_element requires Playwright mode", "status": "fallback"}
+
+        # ── type_text ─────────────────────────────────────────
+        elif tool == "type_text":
+            text = params.get("text", "")
+            selector = params.get("selector")
+            if USE_PLAYWRIGHT and page_instance:
+                if selector:
+                    await page_instance.wait_for_selector(selector, timeout=5000)
+                    await page_instance.fill(selector, text)
+                else:
+                    await page_instance.keyboard.type(text)
+                return {"result": f"Typed: {text}", "status": "success"}
+            else:
+                return {"result": "type_text requires Playwright mode", "status": "fallback"}
+
+        # ── get_page_content ──────────────────────────────────
         elif tool == "get_page_content":
-            # Extract plain text from body
-            content = await page_instance.evaluate("document.body.innerText")
-            return {"status": "success", "content": content}
-            
-        elif tool == "scroll":
-            direction = params.get("direction")
-            amount = params.get("amount")
-            sign = 1 if direction == "down" else -1
-            await page_instance.evaluate(f"window.scrollBy(0, {sign * amount})")
-            return {"status": "success", "scrolled": f"{direction} {amount}px"}
-            
+            if USE_PLAYWRIGHT and page_instance:
+                content = await page_instance.evaluate("document.body.innerText")
+                return {"result": content[:2000], "status": "success"}
+            else:
+                return {"result": "get_page_content requires Playwright mode", "status": "fallback"}
+
+        # ── take_screenshot ───────────────────────────────────
         elif tool == "take_screenshot":
-            screenshot_bytes = await page_instance.screenshot()
-            base64_img = base64.b64encode(screenshot_bytes).decode('utf-8')
-            return {"status": "success", "screenshot_base64": base64_img}
-            
+            if USE_PLAYWRIGHT and page_instance:
+                screenshot_bytes = await page_instance.screenshot()
+                b64 = base64.b64encode(screenshot_bytes).decode("utf-8")
+                return {"result": "Screenshot captured", "screenshot_base64": b64, "status": "success"}
+            else:
+                try:
+                    import pyautogui
+                    screenshot = pyautogui.screenshot()
+                    screenshot.save("screenshot.png")
+                    return {"result": "Screenshot saved to screenshot.png", "status": "success"}
+                except Exception:
+                    return {"result": "Screenshot not available without Playwright or pyautogui", "status": "fallback"}
+
         else:
             raise HTTPException(status_code=400, detail=f"Unknown tool: {tool}")
-            
+
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Error executing {tool}: {e}")
         raise HTTPException(status_code=500, detail=str(e))
+
 
 if __name__ == "__main__":
     import uvicorn

@@ -42,7 +42,7 @@ class TestSettings:
 
     def test_default_ollama_model(self):
         s = self._make_settings()
-        assert s.OLLAMA_MODEL == "llama3.3"
+        assert s.OLLAMA_MODEL == "llama3.2"
 
     def test_default_ollama_timeout(self):
         s = self._make_settings()

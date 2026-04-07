@@ -1,82 +1,83 @@
-const { app, BrowserWindow, ipcMain, globalShortcut, Tray, Menu } = require('electron');
+const { app, BrowserWindow, Tray, Menu, globalShortcut, ipcMain } = require('electron');
 const path = require('path');
-const { startBackend, stopBackend } = require('./backend-manager');
+const { spawnBackend, killAllBackends } = require('./backend-manager');
 
 let mainWindow;
 let tray;
 
 function createWindow() {
   mainWindow = new BrowserWindow({
-    width: 440,
-    height: 700,
-    show: false,
+    width: 1400,
+    height: 900,
     frame: false,
-    resizable: true,
-    alwaysOnTop: true,
     transparent: true,
-    backgroundColor: '#00000000',
+    backgroundMaterial: 'mica',
+    center: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       nodeIntegration: false,
-      contextIsolation: true,
+      contextIsolation: true
     },
+    icon: path.join(__dirname, '../assets/icon.ico')
   });
 
-  if (process.env.NODE_ENV === 'development') {
+  // Launch frontend
+  if (process.env.NODE_ENV === 'development' || !app.isPackaged) {
     mainWindow.loadURL('http://localhost:5173');
   } else {
-    mainWindow.loadFile(path.join(__dirname, '../frontend/dist/index.html'));
+    mainWindow.loadFile(path.join(__dirname, '../dist/index.html'));
   }
 
-  mainWindow.once('ready-to-show', () => {
-    mainWindow.show();
-  });
-
-  mainWindow.on('closed', () => {
-    mainWindow = null;
+  // Handle close: minimize to tray
+  mainWindow.on('close', (event) => {
+    if (!app.isQuiting) {
+      event.preventDefault();
+      mainWindow.hide();
+    }
   });
 }
 
 function createTray() {
-  const iconPath = path.join(__dirname, '../public/icon.png');
-  // Handle missing icon gracefully
-  try {
-    tray = new Tray(iconPath);
-  } catch (e) {
-    console.warn("Tray icon not found at", iconPath);
-    // Fallback or empty tray if needed
-    return;
-  }
-  
+  tray = new Tray(path.join(__dirname, '../assets/icon.png'));
   const contextMenu = Menu.buildFromTemplate([
-    { label: 'NOVA Assistant', enabled: false },
+    { label: 'Show NOVA', click: () => mainWindow.show() },
+    { label: 'Settings', click: () => { mainWindow.show(); /* send ipc to open settings */ } },
     { type: 'separator' },
-    { label: 'Toggle NOVA (Ctrl+Space)', click: toggleWindow },
-    { type: 'separator' },
-    { label: 'Quit', click: () => app.quit() },
+    { label: 'Quit', click: () => {
+        app.isQuiting = true;
+        app.quit();
+      } 
+    }
   ]);
-  tray.setToolTip('NOVA: Hey Nova is listening');
+  tray.setToolTip('NOVA AI Assistant');
   tray.setContextMenu(contextMenu);
-}
-
-function toggleWindow() {
-  if (!mainWindow) return;
-  if (mainWindow.isVisible()) {
-    mainWindow.hide();
-  } else {
+  
+  tray.on('double-click', () => {
     mainWindow.show();
-    mainWindow.focus();
-  }
+  });
 }
 
 app.whenReady().then(() => {
+  // Start backend services
+  spawnBackend();
+
+  // Create UI
   createWindow();
   createTray();
-  startBackend();
 
-  // Global Shortcut: Ctrl+Space
-  globalShortcut.register('Control+Space', () => {
-    toggleWindow();
+  // Global shortcut
+  globalShortcut.register('CommandOrControl+Space', () => {
+    if (mainWindow.isVisible()) {
+      mainWindow.hide();
+    } else {
+      mainWindow.show();
+    }
+  });
+
+  // Auto-launch at login
+  app.setLoginItemSettings({
+    openAtLogin: true,
+    path: app.getPath('exe')
   });
 
   app.on('activate', () => {
@@ -84,32 +85,18 @@ app.whenReady().then(() => {
   });
 });
 
-// IPC Handlers
-ipcMain.on('nova:minimize', () => mainWindow?.minimize());
-ipcMain.on('nova:maximize', () => {
-  if (!mainWindow) return;
+app.on('will-quit', () => {
+  globalShortcut.unregisterAll();
+  killAllBackends();
+});
+
+// IPC Window Controls
+ipcMain.on('window-minimize', () => mainWindow.minimize());
+ipcMain.on('window-maximize', () => {
   if (mainWindow.isMaximized()) mainWindow.unmaximize();
   else mainWindow.maximize();
 });
-ipcMain.on('nova:close', () => mainWindow?.hide());
-ipcMain.on('nova:always-on-top', (event, toggle) => {
-  mainWindow?.setAlwaysOnTop(toggle);
-});
-
-// Auto-launch Logic (Basic)
-app.setLoginItemSettings({
-  openAtLogin: true,
-  path: app.getPath('exe'),
-});
-
-app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') {
-    stopBackend();
-    app.quit();
-  }
-});
-
-app.on('will-quit', () => {
-  globalShortcut.unregisterAll();
-  stopBackend();
+ipcMain.on('window-close', () => {
+  // Minimize to tray logic handled in close event
+  mainWindow.close();
 });

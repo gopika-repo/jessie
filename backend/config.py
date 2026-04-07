@@ -16,7 +16,7 @@ class Settings(BaseSettings):
 
     # Ollama (LLM)
     OLLAMA_HOST: str = Field(default="http://localhost:11434")
-    OLLAMA_MODEL: str = Field(default="llama3.3")
+    OLLAMA_MODEL: str = Field(default="llama3.2")
     OLLAMA_TIMEOUT: int = Field(default=120)
 
     # ChromaDB

@@ -1,34 +1,36 @@
-const BACKEND_URL = 'http://127.0.0.1:8000';
+const API_BASE = 'http://localhost:8000/api';
 
 export const novaApi = {
-    async fetchContacts() {
-        try {
-            const res = await fetch(`${BACKEND_URL}/api/memory/contacts`);
-            if (!res.ok) throw new Error('Failed to fetch contacts');
-            return await res.json();
-        } catch (e) {
-            console.error("API Error - fetchContacts:", e);
-            return { contacts: [] }; // Graceful degradation
-        }
-    },
-    
-    async fetchRecentMemory() {
-        try {
-            const res = await fetch(`${BACKEND_URL}/api/memory/recent`);
-            if (!res.ok) throw new Error('Failed to fetch memory');
-            return await res.json();
-        } catch (e) {
-            console.error("API Error - fetchRecentMemory:", e);
-            return { memory: [] };
-        }
-    },
-    
-    async getUserSettings() {
-        try {
-            const res = await fetch(`${BACKEND_URL}/api/settings`);
-            return await res.json();
-        } catch (e) {
-            return { error: 'Settings offline' };
-        }
+  fetchMemories: async () => {
+    try {
+      const res = await fetch(`${API_BASE}/memories`);
+      if (!res.ok) throw new Error('Failed to fetch memories');
+      return await res.json();
+    } catch (err) {
+      console.error(err);
+      throw err;
     }
+  },
+
+  fetchContacts: async () => {
+    try {
+      const res = await fetch(`${API_BASE}/contacts`);
+      if (!res.ok) throw new Error('Failed to fetch contacts');
+      return await res.json();
+    } catch (err) {
+      console.error(err);
+      throw err;
+    }
+  },
+
+  fetchStatus: async () => {
+    try {
+      const res = await fetch(`${API_BASE}/status`);
+      // Fails silently for polling so we don't spam terminal
+      if (!res.ok) return { offline: true };
+      return await res.json();
+    } catch (err) {
+      return { offline: true };
+    }
+  }
 };

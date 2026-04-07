@@ -1,2 +1,6 @@
-/* NOVA — Entry point styles */
 @import './nova-theme.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* NOVA — Entry point styles */

@@ -1,59 +1,97 @@
-"""
-NOVA AI Desktop Assistant — FastAPI Application Entry Point
-"""
-
-from fastapi import FastAPI
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
+import psutil, time, json, httpx
+from datetime import datetime
+from agent.orchestrator import process_message
 
-from config import settings
-from api.routes import commands, memory, health
-from api.voice_ws import router as voice_ws_router
-from utils.logger import setup_logger
-
-logger = setup_logger(__name__)
-
+START_TIME = time.time()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Application startup and shutdown events."""
-    logger.info("🚀 NOVA Backend starting up...")
-    logger.info(f"   Environment: {settings.NOVA_ENV}")
-    logger.info(f"   Ollama: {settings.OLLAMA_HOST}")
-    logger.info(f"   ChromaDB: {settings.CHROMA_HOST}:{settings.CHROMA_PORT}")
-    # TODO: Initialize services (LLM, STT, TTS, memory, MCP connections)
+    print("NOVA Backend starting...")
     yield
-    logger.info("🛑 NOVA Backend shutting down...")
-    # TODO: Cleanup services
+    print("NOVA Backend shutting down...")
 
+app = FastAPI(lifespan=lifespan)
 
-app = FastAPI(
-    title="NOVA AI Desktop Assistant",
-    description="Jarvis-like AI agent backend — voice commands, intent extraction, action execution",
-    version="1.0.0",
-    lifespan=lifespan,
-)
-
-# ── CORS Middleware ──────────────────────────────────────────
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://localhost:3000"],
-    allow_credentials=True,
+    allow_origins=["*"],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# ── Register Routes ──────────────────────────────────────────
-app.include_router(health.router, prefix="/api", tags=["Health"])
-app.include_router(commands.router, prefix="/api", tags=["Commands"])
-app.include_router(memory.router, prefix="/api", tags=["Memory"])
-app.include_router(voice_ws_router, tags=["Voice"])
+@app.get("/health")
+async def health():
+    return {"status": "ok"}
 
-
-@app.get("/")
-async def root():
+@app.get("/api/status")
+async def get_status():
+    uptime = int(time.time() - START_TIME)
+    ollama_status = await check_ollama()
     return {
-        "name": "NOVA",
-        "version": "1.0.0",
-        "status": "operational",
+        "status": "online",
+        "uptime": uptime,
+        "timestamp": datetime.now().isoformat(),
+        "services": {
+            "backend": "online",
+            "ollama": ollama_status,
+        },
+        "system": {
+            "cpu": psutil.cpu_percent(),
+            "ram": psutil.virtual_memory().percent,
+        }
     }
+
+async def check_ollama():
+    try:
+        async with httpx.AsyncClient(timeout=2) as client:
+            r = await client.get("http://localhost:11434")
+            return "online" if r.status_code == 200 else "offline"
+    except:
+        return "offline"
+
+connected_clients = []
+
+@app.websocket("/ws/nova")
+async def websocket_nova(websocket: WebSocket):
+    await websocket.accept()
+    connected_clients.append(websocket)
+    try:
+        await websocket.send_json({"type": "idle"})
+        while True:
+            data = await websocket.receive_text()
+            message = json.loads(data)
+            await handle_message(websocket, message)
+    except WebSocketDisconnect:
+        if websocket in connected_clients:
+            connected_clients.remove(websocket)
+    except Exception as e:
+        if websocket in connected_clients:
+            connected_clients.remove(websocket)
+
+async def handle_message(websocket: WebSocket, message: dict):
+    msg_type = message.get("type")
+    
+    if msg_type == "user_message":
+        text = message.get("text", "").strip()
+        if not text:
+            return
+        
+        await websocket.send_json({
+            "type": "thinking",
+            "thought": f"Processing: {text}"
+        })
+        
+        response = await process_message(text, websocket)
+        
+        await websocket.send_json({
+            "type": "response",
+            "text": response
+        })
+        await websocket.send_json({"type": "idle"})
+    
+    elif msg_type == "toggle_mic":
+        await websocket.send_json({"type": "recording_start"})

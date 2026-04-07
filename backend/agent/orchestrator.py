@@ -1,156 +1,183 @@
-import asyncio
+import httpx
 import json
-import logging
-from typing import AsyncGenerator, Dict, List, Any, Optional
+import subprocess
 
-from .llm_client import LLMClient
-from .tool_registry import ToolRegistry
-from .intent_parser import IntentParser
+OLLAMA_URL = "http://localhost:11434/api/generate"
+OLLAMA_MODEL = "llama3.2"
 
-logger = logging.getLogger("NOVA.Orchestrator")
+SYSTEM_PROMPT = """You are NOVA, a Jarvis-like AI assistant.
+You control the user's computer. Be helpful, concise, and smart.
 
-class AgentOrchestrator:
-    def __init__(self):
-        self.llm = LLMClient()
-        self.tools = ToolRegistry()
-        self.parser = IntentParser()
+You can use these tools by responding in JSON:
+- browser: open websites, google search
+- system: open apps, get CPU/RAM stats
+- notes: create and search notes
+- files: manage files
+- whatsapp: send messages
+- memory: remember things
+
+ALWAYS respond in this exact JSON format:
+{
+  "thought": "brief reasoning",
+  "action": "browser|system|notes|files|whatsapp|memory|none",
+  "action_input": {"tool": "tool_name", "params": {}},
+  "response": "what to say to user"
+}
+
+For casual chat, use action: "none".
+Examples:
+- "open google" → action: "browser", tool: "open_url", params: {"url": "https://google.com"}
+- "search for cats" → action: "browser", tool: "google_search", params: {"query": "cats"}
+- "cpu usage" → action: "system", tool: "get_system_stats", params: {}
+- "hi" → action: "none", response: "Hello! How can I help you today?"
+"""
+
+MCP_PORTS = {
+    "browser": 8001,
+    "whatsapp": 8002,
+    "notes": 8003,
+    "files": 8004,
+    "system": 8005,
+    "memory": 8006
+}
+
+async def process_message(text: str, websocket) -> str:
+    """Main entry point. Takes user text, returns NOVA response."""
+    try:
+        # Call Ollama
+        full_prompt = SYSTEM_PROMPT + f"\n\nUser: {text}\nNOVA:"
         
-        # Short-term memory context: keeps recent turns
-        self.conversation_history: List[Dict[str, str]] = []
-        self.max_history_turns = 10
-        self.max_react_steps = 8  # Prevents infinite tool-calling loops
-
-    async def initialize(self):
-        """Must be called at startup to load available MCP tools."""
-        await self.tools.load_tools()
-
-    def _add_to_history(self, role: str, content: str):
-        self.conversation_history.append({"role": role, "content": content})
-        # Keep only the last N messages, excluding huge contexts if needed.
-        if len(self.conversation_history) > self.max_history_turns * 2:
-            # We pop 2 (one user, one assistant) older messages from index 0
-            self.conversation_history = self.conversation_history[-self.max_history_turns * 2:]
-
-    async def _fetch_memory_context(self, query: str) -> str:
-        """Helper to quickly check long-term memory via the memory MCP if needed."""
-        # Using the tool directly bypassing LLM if intent requires it.
-        try:
-            recall_result = await self.tools.execute_tool("recall", {"query": query, "limit": 3})
-            if recall_result.get("status") == "success" and recall_result.get("results"):
-                mem_texts = [m["memory"] for m in recall_result["results"]]
-                return "\n".join(mem_texts)
-        except Exception as e:
-            logger.warning(f"Failed to fetch proactive memory context: {e}")
-        return ""
-
-    async def process_user_input(self, text: str) -> AsyncGenerator[Dict[str, Any], None]:
-        """
-        Main ReAct Loop taking a user request, streaming plan, tool execution,
-        and final conversational response to the frontend WebSocket.
-        """
-        logger.info(f"Received input: {text}")
-        yield {"type": "thinking", "thought": "Analyzing request intent..."}
-
-        # 1. Fast Intent Parsing & Proactive Memory Recall
-        intent = await self.parser.parse_intent(text, self.llm)
-        
-        if intent == "memory":
-            yield {"type": "thinking", "thought": "Recalling relevant long-term memories..."}
-            context = await self._fetch_memory_context(text)
-            if context:
-                # Provide contextual injection
-                text = f"Context from long-term memory: {context}\n\nUser Request: {text}"
-                yield {"type": "thinking", "thought": "Memory recalled."}
-
-        # 2. Add request to short-term history
-        self._add_to_history("user", text)
-        
-        # Create a working copy of history for this ReAct loop to avoid mutating global history mid-loop
-        active_messages = list(self.conversation_history)
-        available_tools = self.tools.get_unified_schema()
-        
-        steps_taken = 0
-        final_response = ""
-
-        # 3. ReAct Pattern Loop
-        while steps_taken < self.max_react_steps:
-            steps_taken += 1
-            has_tool_call = False
+        async with httpx.AsyncClient(timeout=120.0) as client:
+            resp = await client.post(OLLAMA_URL, json={
+                "model": OLLAMA_MODEL,
+                "prompt": full_prompt,
+                "stream": False
+            })
             
-            # Stream LLM generation
-            try:
-                async for event in self.llm.chat_stream(active_messages, available_tools):
-                    
-                    if event["type"] == "content_chunk":
-                        # If we get plain text chunks, this might be reasoning or final text
-                        yield {"type": "content_chunk", "content": event["content"]}
-                        final_response += event["content"]
-                        
-                    elif event["type"] == "full_response":
-                        final_response = event["content"]
-                        
-                    elif event["type"] == "thinking":
-                        # Internal LLM logic formulating a tool call mapping
-                        yield {"type": "thinking", "thought": event["content"]}
-                        
-                    elif event["type"] == "parsed_tool_call":
-                        has_tool_call = True
-                        tool_name = event["tool"]
-                        params = event["parameters"]
-                        
-                        yield {
-                            "type": "tool_call",
-                            "tool": tool_name,
-                            "params": params
-                        }
+            if resp.status_code != 200:
+                return f"Ollama error: {resp.status_code}. Is Ollama running?"
+            
+            raw = resp.json().get("response", "")
+        
+        # Parse LLM output
+        parsed = parse_llm_output(raw)
+        
+        # Send thought to UI
+        if parsed.get("thought"):
+            await websocket.send_json({
+                "type": "thinking",
+                "thought": parsed["thought"]
+            })
+        
+        # Execute tool if needed
+        action = parsed.get("action", "none")
+        if action and action != "none" and action in MCP_PORTS:
+            tool_info = parsed.get("action_input", {})
+            tool_name = tool_info.get("tool", "")
+            tool_params = tool_info.get("params", {})
+            
+            # Tell UI we're calling a tool
+            await websocket.send_json({
+                "type": "tool_call",
+                "tool": f"{action}.{tool_name}",
+                "params": tool_params
+            })
+            
+            # Call the MCP server
+            result = await call_mcp(action, tool_name, tool_params)
+            
+            # Tell UI we got result
+            await websocket.send_json({
+                "type": "tool_result",
+                "result": str(result)[:200]
+            })
+        
+        # Return final response
+        return parsed.get("response", raw)
+        
+    except httpx.ConnectError:
+        return "Cannot reach Ollama. Please run: ollama serve"
+    except httpx.ReadTimeout:
+        return "Ollama took too long to think. (Timeout)"
+    except Exception as e:
+        return f"Error ({type(e).__name__}): {str(e)}"
 
-                        # 4. Act (Execute Tool)
-                        result_data = await self.tools.execute_tool(tool_name, params)
-                        
-                        # Format tool output succinctly so the LLM doesn't choke on huge text
-                        result_str = str(result_data)
-                        if len(result_str) > 2000:
-                            result_str = result_str[:2000] + "... [TRUNCATED]"
 
-                        yield {
-                            "type": "tool_result",
-                            "result": f"Execution finished for {tool_name}. Status: {result_data.get('status', 'unknown')}"
-                        }
-                        
-                        # 5. Observe (Feed result back into the working context)
-                        active_messages.append({
-                            "role": "assistant",
-                            "content": f"```json\n{json.dumps({'tool': tool_name, 'parameters': params})}\n```"
-                        })
-                        active_messages.append({
-                            "role": "system",
-                            "content": f"TOOL RESULT:\n{result_str}\nProvide the next step or your final conversational response."
-                        })
-                        break # Break out of inner generator loop, trigger next outer loop iteration
+def parse_llm_output(raw: str) -> dict:
+    """Safely parse LLM JSON output, never crash."""
+    raw = raw.strip()
+    
+    # Try direct JSON parse
+    try:
+        return json.loads(raw)
+    except:
+        pass
+    
+    # Try extracting JSON from markdown code blocks
+    if "```json" in raw:
+        try:
+            start = raw.index("```json") + 7
+            end = raw.index("```", start)
+            return json.loads(raw[start:end].strip())
+        except:
+            pass
+    
+    if "```" in raw:
+        try:
+            start = raw.index("```") + 3
+            end = raw.index("```", start)
+            return json.loads(raw[start:end].strip())
+        except:
+            pass
+    
+    # Try finding { } block
+    try:
+        start = raw.index("{")
+        end = raw.rindex("}") + 1
+        return json.loads(raw[start:end])
+    except:
+        pass
+    
+    # Fallback: treat as plain text response
+    return {
+        "thought": "Processing...",
+        "action": "none",
+        "action_input": {},
+        "response": raw
+    }
 
-            except Exception as e:
-                logger.error(f"Error in ReAct loop: {e}")
-                yield {"type": "error", "content": f"Processing error: {str(e)}"}
-                break
 
-            # If the LLM did not make a new tool call, we consider the response final.
-            if not has_tool_call:
-                break
-                
-        # Loop ended (either finalized or hit max bounds)
-        if steps_taken >= self.max_react_steps:
-            yield {"type": "error", "content": "I hit the maximum underlying step limit while trying to finish the task."}
-            self._add_to_history("assistant", "Task aborted due to step limit.")
-            return
-
-        # 6. Store final response and stream cleanup
-        if final_response:
-            self._add_to_history("assistant", final_response)
-            yield {"type": "response", "text": final_response}
-
-        logger.info("Task completed.")
-
-    async def shutdown(self):
-        """Clean up clients."""
-        await self.tools.close()
-        await self.llm.close()
+async def call_mcp(service: str, tool: str, params: dict) -> str:
+    """Call an MCP server tool."""
+    port = MCP_PORTS.get(service)
+    if not port:
+        return f"Unknown service: {service}"
+    
+    try:
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            resp = await client.post(
+                f"http://localhost:{port}/execute",
+                json={"tool_name": tool, "parameters": params}
+            )
+            if resp.status_code == 200:
+                # Handle our new fallback mode response structure from browser MCP or the old structure from other MCPs
+                data = resp.json()
+                return data.get("result", data.get("status", "Done"))
+            else:
+                return f"MCP error {resp.status_code}"
+    except httpx.ConnectError:
+        # ** FALLBACK LOGIC ** 
+        if service == "browser":
+            if tool == "open_url":
+                url = params.get("url", "https://google.com")
+                subprocess.Popen(["start", url], shell=True)
+                return f"Fallback: Opened {url} in local browser (MCP port {port} offline)"
+            elif tool == "google_search":
+                query = params.get("query", "")
+                url = f"https://www.google.com/search?q={query.replace(' ', '+')}"
+                subprocess.Popen(["start", url], shell=True)
+                return f"Fallback: Searched Google for '{query}' (MCP port {port} offline)"
+        
+        return f"{service} MCP server not running on port {port}"
+    except Exception as e:
+        return f"MCP call failed: {str(e)}"

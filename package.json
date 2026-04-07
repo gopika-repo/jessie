@@ -44,5 +44,28 @@
     "npm": ">=9.0.0"
   },
   "author": "Gomathi D",
-  "license": "MIT"
+  "license": "MIT",
+  "build": {
+    "appId": "com.nova.assistant",
+    "productName": "NOVA",
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "assets/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "../backend",
+        "to": "backend"
+      }
+    ]
+  }
 }

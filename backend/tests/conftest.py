@@ -19,7 +19,7 @@ def mock_settings(monkeypatch):
     monkeypatch.setenv("NOVA_ENV", "test")
     monkeypatch.setenv("LOG_LEVEL", "debug")
     monkeypatch.setenv("OLLAMA_HOST", "http://localhost:11434")
-    monkeypatch.setenv("OLLAMA_MODEL", "llama3.3")
+    monkeypatch.setenv("OLLAMA_MODEL", "llama3.2")
     monkeypatch.setenv("OLLAMA_TIMEOUT", "10")
     monkeypatch.setenv("CHROMA_HOST", "localhost")
     monkeypatch.setenv("CHROMA_PORT", "8001")

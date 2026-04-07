@@ -1,0 +1,484 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.8, pytest-9.0.2, pluggy-1.6.0 -- C:\Users\Gomathi\AppData\Local\Programs\Python\Python312\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\Gomathi\nova-ai-assistant\backend
+configfile: pytest.ini
+plugins: anyio-3.7.1, asyncio-1.3.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 8 items
+
+backend\tests\test_agent_brain.py::TestAgentBrain::test_3a_ollama Traceback (most recent call last):
+  File "C:\Users\Gomathi\AppData\Local\Programs\Python\Python312\Lib\urllib\request.py", line 1344, in do_open
+    h.request(req.get_method(), req.selector, req.data, headers,
+  File "C:\Users\Gomathi\AppData\Local\Programs\Python\Python312\Lib\http\client.py", line 1336, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+  File "C:\Users\Gomathi\AppData\Local\Programs\Python\Python312\Lib\http\client.py", line 1382, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+  File "C:\Users\Gomathi\AppData\Local\Programs\Python\Python312\Lib\http\client.py", line 1331, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+  File "C:\Users\Gomathi\AppData\Local\Programs\Python\Python312\Lib\http\client.py", line 1091, in _send_output
+    self.send(msg)
+  File "C:\Users\Gomathi\AppData\Local\Programs\Python\Python312\Lib\http\client.py", line 1035, in send
+    self.connect()
+  File "C:\Users\Gomathi\AppData\Local\Programs\Python\Python312\Lib\http\client.py", line 1001, in connect
+    self.sock = self._create_connection(
+                ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Gomathi\AppData\Local\Programs\Python\Python312\Lib\socket.py", line 865, in create_connection
+    raise exceptions[0]
+  File "C:\Users\Gomathi\AppData\Local\Programs\Python\Python312\Lib\socket.py", line 850, in create_connection
+    sock.connect(sa)
+ConnectionRefusedError: [WinError 10061] No connection could be made because the target machine actively refused it
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\Gomathi\nova-ai-assistant\backend\tests\test_agent_brain.py", line 14, in test_3a_ollama
+    with urllib.request.urlopen(req, timeout=30.0) as r: # Rule 4: LLM tests 30s timeout
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Gomathi\AppData\Local\Programs\Python\Python312\Lib\urllib\request.py", line 215, in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Gomathi\AppData\Local\Programs\Python\Python312\Lib\urllib\request.py", line 515, in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Gomathi\AppData\Local\Programs\Python\Python312\Lib\urllib\request.py", line 532, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Gomathi\AppData\Local\Programs\Python\Python312\Lib\urllib\request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "C:\Users\Gomathi\AppData\Local\Programs\Python\Python312\Lib\urllib\request.py", line 1373, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Gomathi\AppData\Local\Programs\Python\Python312\Lib\urllib\request.py", line 1347, in do_open
+    raise URLError(err)
+urllib.error.URLError: <urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>
+FAILED
+backend\tests\test_agent_brain.py::TestAgentBrain::test_3b_tools FAILED
+backend\tests\test_agent_brain.py::TestAgentBrain::test_3c_intent_parser PASSED
+backend\tests\test_agent_brain.py::TestAgentBrain::test_3d_llm_tool_calling 
+==================================================
+DIAGNOSTIC TOOL PARSING DUMP
+EXACT SYSTEM PROMPT: You are NOVA. User Request: Search Google for the latest news about AI 
+<Tools Schema Provided Intercepted>
+FAILED
+backend\tests\test_agent_brain.py::TestAgentBrain::test_3e_multi PASSED
+backend\tests\test_agent_brain.py::TestAgentBrain::test_3f_loop PASSED
+backend\tests\test_agent_brain.py::TestAgentBrain::test_3g_err PASSED
+backend\tests\test_agent_brain.py::TestAgentBrain::test_3h_mem PASSED
+
+================================== FAILURES ===================================
+________________________ TestAgentBrain.test_3a_ollama ________________________
+
+self = <urllib.request.HTTPHandler object at 0x000001FD8E42F5C0>
+http_class = <class 'http.client.HTTPConnection'>
+req = <urllib.request.Request object at 0x000001FD8E42FAA0>, http_conn_args = {}
+host = 'localhost:11434'
+h = <http.client.HTTPConnection object at 0x000001FD8AFC2900>
+headers = {'Connection': 'close', 'Content-Length': '83', 'Content-Type': 'application/json', 'Host': 'localhost:11434', ...}
+
+    def do_open(self, http_class, req, **http_conn_args):
+        """Return an HTTPResponse object for the request, using http_class.
+    
+        http_class must implement the HTTPConnection API from http.client.
+        """
+        host = req.host
+        if not host:
+            raise URLError('no host given')
+    
+        # will parse host:port
+        h = http_class(host, timeout=req.timeout, **http_conn_args)
+        h.set_debuglevel(self._debuglevel)
+    
+        headers = dict(req.unredirected_hdrs)
+        headers.update({k: v for k, v in req.headers.items()
+                        if k not in headers})
+    
+        # TODO(jhylton): Should this be redesigned to handle
+        # persistent connections?
+    
+        # We want to make an HTTP/1.1 request, but the addinfourl
+        # class isn't prepared to deal with a persistent connection.
+        # It will try to read all remaining data from the socket,
+        # which will block while the server waits for the next request.
+        # So make sure the connection gets closed after the (only)
+        # request.
+        headers["Connection"] = "close"
+        headers = {name.title(): val for name, val in headers.items()}
+    
+        if req._tunnel_host:
+            tunnel_headers = {}
+            proxy_auth_hdr = "Proxy-Authorization"
+            if proxy_auth_hdr in headers:
+                tunnel_headers[proxy_auth_hdr] = headers[proxy_auth_hdr]
+                # Proxy-Authorization should not be sent to origin
+                # server.
+                del headers[proxy_auth_hdr]
+            h.set_tunnel(req._tunnel_host, headers=tunnel_headers)
+    
+        try:
+            try:
+>               h.request(req.get_method(), req.selector, req.data, headers,
+                          encode_chunked=req.has_header('Transfer-encoding'))
+
+..\AppData\Local\Programs\Python\Python312\Lib\urllib\request.py:1344: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\AppData\Local\Programs\Python\Python312\Lib\http\client.py:1336: in request
+    self._send_request(method, url, body, headers, encode_chunked)
+..\AppData\Local\Programs\Python\Python312\Lib\http\client.py:1382: in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+..\AppData\Local\Programs\Python\Python312\Lib\http\client.py:1331: in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+..\AppData\Local\Programs\Python\Python312\Lib\http\client.py:1091: in _send_output
+    self.send(msg)
+..\AppData\Local\Programs\Python\Python312\Lib\http\client.py:1035: in send
+    self.connect()
+..\AppData\Local\Programs\Python\Python312\Lib\http\client.py:1001: in connect
+    self.sock = self._create_connection(
+..\AppData\Local\Programs\Python\Python312\Lib\socket.py:865: in create_connection
+    raise exceptions[0]
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+address = ('localhost', 11434), timeout = 30.0, source_address = None
+
+    def create_connection(address, timeout=_GLOBAL_DEFAULT_TIMEOUT,
+                          source_address=None, *, all_errors=False):
+        """Connect to *address* and return the socket object.
+    
+        Convenience function.  Connect to *address* (a 2-tuple ``(host,
+        port)``) and return the socket object.  Passing the optional
+        *timeout* parameter will set the timeout on the socket instance
+        before attempting to connect.  If no *timeout* is supplied, the
+        global default timeout setting returned by :func:`getdefaulttimeout`
+        is used.  If *source_address* is set it must be a tuple of (host, port)
+        for the socket to bind as a source address before making the connection.
+        A host of '' or port 0 tells the OS to use the default. When a connection
+        cannot be created, raises the last error if *all_errors* is False,
+        and an ExceptionGroup of all errors if *all_errors* is True.
+        """
+    
+        host, port = address
+        exceptions = []
+        for res in getaddrinfo(host, port, 0, SOCK_STREAM):
+            af, socktype, proto, canonname, sa = res
+            sock = None
+            try:
+                sock = socket(af, socktype, proto)
+                if timeout is not _GLOBAL_DEFAULT_TIMEOUT:
+                    sock.settimeout(timeout)
+                if source_address:
+                    sock.bind(source_address)
+>               sock.connect(sa)
+E               ConnectionRefusedError: [WinError 10061] No connection could be made because the target machine actively refused it
+
+..\AppData\Local\Programs\Python\Python312\Lib\socket.py:850: ConnectionRefusedError
+
+During handling of the above exception, another exception occurred:
+
+self = <tests.test_agent_brain.TestAgentBrain object at 0x000001FD8BC55640>
+
+    async def test_3a_ollama(self):
+        try:
+            req = urllib.request.Request("http://localhost:11434/api/generate", data=json.dumps({"model":"llama3.3","prompt":"Reply with exactly: NOVA_ONLINE","stream":False}).encode(), headers={"Content-Type":"application/json"})
+>           with urllib.request.urlopen(req, timeout=30.0) as r: # Rule 4: LLM tests 30s timeout
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+backend\tests\test_agent_brain.py:14: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\AppData\Local\Programs\Python\Python312\Lib\urllib\request.py:215: in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\AppData\Local\Programs\Python\Python312\Lib\urllib\request.py:515: in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+..\AppData\Local\Programs\Python\Python312\Lib\urllib\request.py:532: in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+..\AppData\Local\Programs\Python\Python312\Lib\urllib\request.py:492: in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+..\AppData\Local\Programs\Python\Python312\Lib\urllib\request.py:1373: in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <urllib.request.HTTPHandler object at 0x000001FD8E42F5C0>
+http_class = <class 'http.client.HTTPConnection'>
+req = <urllib.request.Request object at 0x000001FD8E42FAA0>, http_conn_args = {}
+host = 'localhost:11434'
+h = <http.client.HTTPConnection object at 0x000001FD8AFC2900>
+headers = {'Connection': 'close', 'Content-Length': '83', 'Content-Type': 'application/json', 'Host': 'localhost:11434', ...}
+
+    def do_open(self, http_class, req, **http_conn_args):
+        """Return an HTTPResponse object for the request, using http_class.
+    
+        http_class must implement the HTTPConnection API from http.client.
+        """
+        host = req.host
+        if not host:
+            raise URLError('no host given')
+    
+        # will parse host:port
+        h = http_class(host, timeout=req.timeout, **http_conn_args)
+        h.set_debuglevel(self._debuglevel)
+    
+        headers = dict(req.unredirected_hdrs)
+        headers.update({k: v for k, v in req.headers.items()
+                        if k not in headers})
+    
+        # TODO(jhylton): Should this be redesigned to handle
+        # persistent connections?
+    
+        # We want to make an HTTP/1.1 request, but the addinfourl
+        # class isn't prepared to deal with a persistent connection.
+        # It will try to read all remaining data from the socket,
+        # which will block while the server waits for the next request.
+        # So make sure the connection gets closed after the (only)
+        # request.
+        headers["Connection"] = "close"
+        headers = {name.title(): val for name, val in headers.items()}
+    
+        if req._tunnel_host:
+            tunnel_headers = {}
+            proxy_auth_hdr = "Proxy-Authorization"
+            if proxy_auth_hdr in headers:
+                tunnel_headers[proxy_auth_hdr] = headers[proxy_auth_hdr]
+                # Proxy-Authorization should not be sent to origin
+                # server.
+                del headers[proxy_auth_hdr]
+            h.set_tunnel(req._tunnel_host, headers=tunnel_headers)
+    
+        try:
+            try:
+                h.request(req.get_method(), req.selector, req.data, headers,
+                          encode_chunked=req.has_header('Transfer-encoding'))
+            except OSError as err: # timeout error
+>               raise URLError(err)
+E               urllib.error.URLError: <urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>
+
+..\AppData\Local\Programs\Python\Python312\Lib\urllib\request.py:1347: URLError
+
+During handling of the above exception, another exception occurred:
+
+self = <tests.test_agent_brain.TestAgentBrain object at 0x000001FD8BC55640>
+
+    async def test_3a_ollama(self):
+        try:
+            req = urllib.request.Request("http://localhost:11434/api/generate", data=json.dumps({"model":"llama3.3","prompt":"Reply with exactly: NOVA_ONLINE","stream":False}).encode(), headers={"Content-Type":"application/json"})
+            with urllib.request.urlopen(req, timeout=30.0) as r: # Rule 4: LLM tests 30s timeout
+                assert "NOVA_ONLINE" in r.read().decode()
+        except Exception:
+            traceback.print_exc()
+>           pytest.fail("Ollama 3A failed")
+E           Failed: Ollama 3A failed
+
+backend\tests\test_agent_brain.py:18: Failed
+________________________ TestAgentBrain.test_3b_tools _________________________
+
+fut = <coroutine object ToolRegistry.load_tools at 0x000001FD8E395CC0>
+timeout = 10.0
+
+    async def wait_for(fut, timeout):
+        """Wait for the single Future or coroutine to complete, with timeout.
+    
+        Coroutine will be wrapped in Task.
+    
+        Returns result of the Future or coroutine.  When a timeout occurs,
+        it cancels the task and raises TimeoutError.  To avoid the task
+        cancellation, wrap it in shield().
+    
+        If the wait is cancelled, the task is also cancelled.
+    
+        If the task suppresses the cancellation and returns a value instead,
+        that value is returned.
+    
+        This function is a coroutine.
+        """
+        # The special case for timeout <= 0 is for the following case:
+        #
+        # async def test_waitfor():
+        #     func_started = False
+        #
+        #     async def func():
+        #         nonlocal func_started
+        #         func_started = True
+        #
+        #     try:
+        #         await asyncio.wait_for(func(), 0)
+        #     except asyncio.TimeoutError:
+        #         assert not func_started
+        #     else:
+        #         assert False
+        #
+        # asyncio.run(test_waitfor())
+    
+    
+        if timeout is not None and timeout <= 0:
+            fut = ensure_future(fut)
+    
+            if fut.done():
+                return fut.result()
+    
+            await _cancel_and_wait(fut)
+            try:
+                return fut.result()
+            except exceptions.CancelledError as exc:
+                raise TimeoutError from exc
+    
+        async with timeouts.timeout(timeout):
+>           return await fut
+                   ^^^^^^^^^
+
+..\AppData\Local\Programs\Python\Python312\Lib\asyncio\tasks.py:520: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+backend\agent\tool_registry.py:35: in load_tools
+    response = await client.get(f"{url}/tools")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\AppData\Local\Programs\Python\Python312\Lib\site-packages\httpx\_client.py:1768: in get
+    return await self.request(
+..\AppData\Local\Programs\Python\Python312\Lib\site-packages\httpx\_client.py:1540: in request
+    return await self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\AppData\Local\Programs\Python\Python312\Lib\site-packages\httpx\_client.py:1629: in send
+    response = await self._send_handling_auth(
+..\AppData\Local\Programs\Python\Python312\Lib\site-packages\httpx\_client.py:1657: in _send_handling_auth
+    response = await self._send_handling_redirects(
+..\AppData\Local\Programs\Python\Python312\Lib\site-packages\httpx\_client.py:1694: in _send_handling_redirects
+    response = await self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\AppData\Local\Programs\Python\Python312\Lib\site-packages\httpx\_client.py:1730: in _send_single_request
+    response = await transport.handle_async_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\AppData\Local\Programs\Python\Python312\Lib\site-packages\httpx\_transports\default.py:394: in handle_async_request
+    resp = await self._pool.handle_async_request(req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\AppData\Local\Programs\Python\Python312\Lib\site-packages\httpcore\_async\connection_pool.py:256: in handle_async_request
+    raise exc from None
+..\AppData\Local\Programs\Python\Python312\Lib\site-packages\httpcore\_async\connection_pool.py:236: in handle_async_request
+    response = await connection.handle_async_request(
+..\AppData\Local\Programs\Python\Python312\Lib\site-packages\httpcore\_async\connection.py:101: in handle_async_request
+    raise exc
+..\AppData\Local\Programs\Python\Python312\Lib\site-packages\httpcore\_async\connection.py:78: in handle_async_request
+    stream = await self._connect(request)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\AppData\Local\Programs\Python\Python312\Lib\site-packages\httpcore\_async\connection.py:124: in _connect
+    stream = await self._network_backend.connect_tcp(**kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\AppData\Local\Programs\Python\Python312\Lib\site-packages\httpcore\_backends\auto.py:31: in connect_tcp
+    return await self._backend.connect_tcp(
+..\AppData\Local\Programs\Python\Python312\Lib\site-packages\httpcore\_backends\anyio.py:115: in connect_tcp
+    stream: anyio.abc.ByteStream = await anyio.connect_tcp(
+..\AppData\Local\Programs\Python\Python312\Lib\site-packages\anyio\_core\_sockets.py:221: in connect_tcp
+    await event.wait()
+..\AppData\Local\Programs\Python\Python312\Lib\site-packages\anyio\_backends\_asyncio.py:1778: in wait
+    if await self._event.wait():
+       ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <asyncio.locks.Event object at 0x000001FD8FE14590 [set]>
+
+    async def wait(self):
+        """Block until the internal flag is true.
+    
+        If the internal flag is true on entry, return True
+        immediately.  Otherwise, block until another coroutine calls
+        set() to set the flag to true, then return True.
+        """
+        if self._value:
+            return True
+    
+        fut = self._get_loop().create_future()
+        self._waiters.append(fut)
+        try:
+>           await fut
+E           asyncio.exceptions.CancelledError
+
+..\AppData\Local\Programs\Python\Python312\Lib\asyncio\locks.py:212: CancelledError
+
+The above exception was the direct cause of the following exception:
+
+self = <tests.test_agent_brain.TestAgentBrain object at 0x000001FD8E42F050>
+
+    async def test_3b_tools(self):
+        r = ToolRegistry()
+>       await asyncio.wait_for(r.load_tools(), timeout=10.0)
+
+backend\tests\test_agent_brain.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\AppData\Local\Programs\Python\Python312\Lib\asyncio\tasks.py:519: in wait_for
+    async with timeouts.timeout(timeout):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <Timeout [expired]>
+exc_type = <class 'asyncio.exceptions.CancelledError'>
+exc_val = CancelledError(), exc_tb = <traceback object at 0x000001FD8E8AAC00>
+
+    async def __aexit__(
+        self,
+        exc_type: Optional[Type[BaseException]],
+        exc_val: Optional[BaseException],
+        exc_tb: Optional[TracebackType],
+    ) -> Optional[bool]:
+        assert self._state in (_State.ENTERED, _State.EXPIRING)
+    
+        if self._timeout_handler is not None:
+            self._timeout_handler.cancel()
+            self._timeout_handler = None
+    
+        if self._state is _State.EXPIRING:
+            self._state = _State.EXPIRED
+    
+            if self._task.uncancel() <= self._cancelling and exc_type is exceptions.CancelledError:
+                # Since there are no new cancel requests, we're
+                # handling this.
+>               raise TimeoutError from exc_val
+E               TimeoutError
+
+..\AppData\Local\Programs\Python\Python312\Lib\asyncio\timeouts.py:115: TimeoutError
+------------------------------ Captured log call ------------------------------
+ERROR    NOVA.ToolRegistry:tool_registry.py:46 Cannot connect to browser server at http://localhost:8001. Is it running?
+ERROR    NOVA.ToolRegistry:tool_registry.py:46 Cannot connect to whatsapp server at http://localhost:8002. Is it running?
+ERROR    NOVA.ToolRegistry:tool_registry.py:46 Cannot connect to notes server at http://localhost:8003. Is it running?
+ERROR    NOVA.ToolRegistry:tool_registry.py:46 Cannot connect to files server at http://localhost:8004. Is it running?
+___________________ TestAgentBrain.test_3d_llm_tool_calling ___________________
+
+self = <tests.test_agent_brain.TestAgentBrain object at 0x000001FD8E42F680>
+
+    async def test_3d_llm_tool_calling(self):
+        orc = AgentOrchestrator()
+        await orc.initialize()
+        events = []
+        prompt = "Search Google for the latest news about AI"
+        try:
+            # Enforce 30s timeout strictly for LLM
+            async def run_orc():
+                async for e in orc.process_user_input(prompt): events.append(e)
+            await asyncio.wait_for(run_orc(), timeout=30.0)
+        except Exception as e:
+            traceback.print_exc()
+            pytest.fail(f"3D Loop crashed explicitly: {e}")
+    
+        tc = [e for e in events if e.get("type") == "tool_call"]
+        if not tc:
+            # Rule 6 explicit Dumps
+            print("\n" + "="*50)
+            print("DIAGNOSTIC TOOL PARSING DUMP")
+            print(f"EXACT SYSTEM PROMPT: You are NOVA. User Request: {prompt} \n<Tools Schema Provided Intercepted>")
+>           raw = "\\n".join([str(x["content"]) for x in events if x.get("type") in ["content_chunk", "thinking"]])
+                                  ^^^^^^^^^^^^
+E           KeyError: 'content'
+
+backend\tests\test_agent_brain.py:50: KeyError
+------------------------------ Captured log call ------------------------------
+ERROR    NOVA.ToolRegistry:tool_registry.py:46 Cannot connect to browser server at http://localhost:8001. Is it running?
+ERROR    NOVA.ToolRegistry:tool_registry.py:46 Cannot connect to whatsapp server at http://localhost:8002. Is it running?
+ERROR    NOVA.ToolRegistry:tool_registry.py:46 Cannot connect to notes server at http://localhost:8003. Is it running?
+ERROR    NOVA.ToolRegistry:tool_registry.py:46 Cannot connect to files server at http://localhost:8004. Is it running?
+ERROR    NOVA.ToolRegistry:tool_registry.py:46 Cannot connect to system server at http://localhost:8005. Is it running?
+ERROR    NOVA.ToolRegistry:tool_registry.py:46 Cannot connect to memory server at http://localhost:8006. Is it running?
+ERROR    NOVA.LLMClient:llm_client.py:113 Ollama streaming failed: All connection attempts failed
+=========================== short test summary info ===========================
+FAILED backend\tests\test_agent_brain.py::TestAgentBrain::test_3a_ollama - Fa...
+FAILED backend\tests\test_agent_brain.py::TestAgentBrain::test_3b_tools - Tim...
+FAILED backend\tests\test_agent_brain.py::TestAgentBrain::test_3d_llm_tool_calling
+======================== 3 failed, 5 passed in 33.42s =========================
